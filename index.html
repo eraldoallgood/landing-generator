@@ -1,0 +1,4840 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Landing Generator — Valle Benedetta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ==================== TOKEN BRAND VALLE BENEDETTA ==================== */
+  :root {
+    --vb-red: #8B1F1F;            /* rosso CTA, accenti */
+    --vb-red-dark: #6B1818;
+    --vb-red-deep: #4A1212;       /* hero background */
+    --vb-cream: #F5EBDC;          /* beige caldo principale */
+    --vb-cream-light: #FBF6EC;    /* beige chiarissimo */
+    --vb-cream-dark: #E8DCC8;     /* beige scuro */
+    --vb-ink: #2A1F18;            /* testo principale */
+    --vb-ink-soft: #5A4A3D;       /* testo secondario */
+    --vb-gold: #B8956A;           /* dettagli */
+    --vb-shadow: rgba(74, 18, 18, 0.08);
+
+    /* Studio (interfaccia generator) */
+    --studio-bg: #1A1614;
+    --studio-panel: #221D19;
+    --studio-border: #3A322B;
+    --studio-text: #E8DCC8;
+    --studio-text-soft: #9A8F82;
+    --studio-accent: #C9A876;
+
+    /* Stati */
+    --state-empty: #C66;
+    --state-filled: #6B8E5A;
+    --state-warning: #C8A347;
+
+    --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--studio-bg);
+    color: var(--studio-text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ==================== STUDIO LAYOUT ==================== */
+  .studio {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: 60px 1fr;
+    height: 100vh;
+    grid-template-areas:
+      "topbar topbar"
+      "sidebar canvas";
+  }
+
+  .topbar {
+    grid-area: topbar;
+    background: var(--studio-panel);
+    border-bottom: 1px solid var(--studio-border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 24px;
+    z-index: 10;
+  }
+
+  .topbar-logo {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--vb-cream);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar-logo::before {
+    content: '';
+    width: 14px; height: 14px;
+    background: var(--vb-red);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .topbar-logo span {
+    color: var(--studio-text-soft);
+    font-size: 13px;
+    font-family: var(--sans);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  .topbar-tabs {
+    display: flex;
+    gap: 4px;
+    margin-left: 20px;
+  }
+  .topbar-tab {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--studio-text-soft);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .topbar-tab.active {
+    color: var(--studio-text);
+    background: var(--studio-bg);
+    border-color: var(--studio-border);
+  }
+  .topbar-tab:hover:not(.active) {
+    color: var(--studio-text);
+  }
+
+  .topbar-spacer { flex: 1; }
+
+  .topbar-mode {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--studio-bg);
+    border: 1px solid var(--studio-border);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .topbar-mode-label {
+    color: var(--studio-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10px;
+  }
+  .mode-toggle {
+    display: flex;
+    background: var(--studio-panel);
+    border-radius: 4px;
+    padding: 2px;
+  }
+  .mode-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--studio-text-soft);
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--studio-accent);
+    color: var(--studio-bg);
+  }
+
+  .topbar-action {
+    padding: 7px 14px;
+    background: var(--vb-red);
+    color: var(--vb-cream);
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .topbar-action:hover { background: var(--vb-red-dark); }
+
+  .topbar-secondary {
+    background: transparent !important;
+    border: 1px solid var(--studio-border) !important;
+    color: var(--studio-text) !important;
+  }
+  .topbar-secondary:hover {
+    background: var(--studio-bg) !important;
+    border-color: var(--studio-text-soft) !important;
+  }
+
+  /* File menu dropdown */
+  .file-menu {
+    position: relative;
+  }
+  .file-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    min-width: 280px;
+    padding: 6px;
+    display: none;
+    z-index: 100;
+  }
+  .file-menu.open .file-menu-dropdown { display: block; }
+  .file-menu-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    text-align: left;
+    color: var(--studio-text);
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.12s;
+  }
+  .file-menu-item:hover { background: rgba(255,255,255,0.04); }
+  .file-menu-item-danger {
+    color: var(--state-empty);
+  }
+  .file-menu-item-danger:hover { background: rgba(204,102,102,0.08); }
+  .file-menu-icon {
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 16px;
+    color: var(--studio-accent);
+    margin-top: 1px;
+  }
+  .file-menu-item-danger .file-menu-icon { color: var(--state-empty); }
+  .file-menu-item span:not(.file-menu-icon) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .file-menu-item strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: inherit;
+  }
+  .file-menu-item small {
+    font-size: 10px;
+    color: var(--studio-text-soft);
+    line-height: 1.3;
+  }
+  .file-menu-divider {
+    height: 1px;
+    background: var(--studio-border);
+    margin: 4px 0;
+  }
+
+  /* ==================== SIDEBAR (sezioni brief) ==================== */
+  .sidebar {
+    grid-area: sidebar;
+    background: var(--studio-panel);
+    border-right: 1px solid var(--studio-border);
+    overflow-y: auto;
+    padding: 20px 0;
+  }
+
+  .sidebar-section {
+    margin-bottom: 8px;
+  }
+  .sidebar-section-header {
+    padding: 10px 20px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--studio-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--studio-text);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.03); }
+  .sidebar-item.active {
+    background: rgba(201,168,118,0.08);
+    border-left-color: var(--studio-accent);
+    color: var(--studio-accent);
+  }
+
+  .sidebar-status {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--state-empty);
+  }
+  .sidebar-status.filled { background: var(--state-filled); }
+  .sidebar-status.partial { background: var(--state-warning); }
+
+  .sidebar-num {
+    width: 22px;
+    font-size: 11px;
+    color: var(--studio-text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--studio-border);
+    margin: 12px 0;
+  }
+
+  .sidebar-progress {
+    padding: 16px 20px;
+    border-top: 1px solid var(--studio-border);
+    margin-top: 16px;
+  }
+  .sidebar-progress-label {
+    font-size: 10px;
+    color: var(--studio-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .sidebar-progress-bar {
+    height: 4px;
+    background: var(--studio-border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .sidebar-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--vb-gold), var(--studio-accent));
+    transition: width 0.3s;
+  }
+
+  /* ==================== CANVAS ==================== */
+  .canvas {
+    grid-area: canvas;
+    overflow-y: auto;
+    background: var(--studio-bg);
+    position: relative;
+  }
+
+  /* ===== Vista Brief ===== */
+  .brief-view {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px 80px;
+  }
+
+  .brief-section {
+    margin-bottom: 48px;
+  }
+
+  .brief-section-title {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--vb-cream);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .brief-section-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .brief-section-num {
+    font-size: 11px;
+    color: var(--studio-accent);
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .brief-section-frameworks {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .framework-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: rgba(201,168,118,0.12);
+    color: var(--studio-accent);
+    border: 1px solid rgba(201,168,118,0.25);
+  }
+  .framework-tag.rosenthal { background: rgba(184, 149, 106, 0.15); color: #D4B789; }
+  .framework-tag.brunson { background: rgba(180,120,100,0.15); color: #D49B85; }
+  .framework-tag.wiebe { background: rgba(110,160,130,0.15); color: #95C5A8; }
+  .framework-tag.kern { background: rgba(190,170,100,0.15); color: #D9C57A; }
+  .framework-tag.weare { background: rgba(150,120,180,0.15); color: #BCA0D6; }
+
+  .brief-field {
+    margin-bottom: 24px;
+  }
+  .brief-field-label {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--studio-text);
+    margin-bottom: 6px;
+  }
+  .brief-field-required {
+    font-size: 9px;
+    color: var(--vb-red);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .brief-field-help {
+    font-size: 12px;
+    color: var(--studio-text-soft);
+    margin-bottom: 10px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .brief-field-help code {
+    background: var(--studio-panel);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--studio-accent);
+    font-family: 'SF Mono', monospace;
+    font-style: normal;
+  }
+
+  .brief-input,
+  .brief-textarea {
+    width: 100%;
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 4px;
+    padding: 11px 14px;
+    color: var(--studio-text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+  .brief-input:focus,
+  .brief-textarea:focus {
+    outline: none;
+    border-color: var(--studio-accent);
+  }
+  .brief-textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  .brief-input-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .brief-input-group-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .brief-list-input {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .brief-list-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .brief-list-row .brief-input { flex: 1; }
+  .brief-list-remove {
+    width: 28px; height: 28px;
+    background: transparent;
+    border: 1px solid var(--studio-border);
+    border-radius: 3px;
+    color: var(--studio-text-soft);
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .brief-list-remove:hover { color: var(--state-empty); border-color: var(--state-empty); }
+
+  .brief-list-add {
+    align-self: flex-start;
+    background: transparent;
+    border: 1px dashed var(--studio-border);
+    color: var(--studio-text-soft);
+    padding: 6px 12px;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .brief-list-add:hover { color: var(--studio-accent); border-color: var(--studio-accent); }
+
+  .brief-validation {
+    margin-top: 6px;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 3px;
+    display: none;
+  }
+  .brief-validation.warn {
+    display: block;
+    background: rgba(200, 163, 71, 0.1);
+    color: var(--state-warning);
+    border-left: 2px solid var(--state-warning);
+  }
+  .brief-validation.ok {
+    display: block;
+    background: rgba(107, 142, 90, 0.1);
+    color: var(--state-filled);
+    border-left: 2px solid var(--state-filled);
+  }
+
+  .brief-formula-helper {
+    background: rgba(201,168,118,0.06);
+    border: 1px solid rgba(201,168,118,0.2);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--studio-text);
+    line-height: 1.6;
+  }
+  .brief-formula-helper b { color: var(--studio-accent); }
+  .brief-formula-helper code {
+    background: var(--studio-bg);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--studio-accent);
+    font-size: 11px;
+  }
+
+  .brief-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brief-pill {
+    padding: 6px 12px;
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 16px;
+    font-size: 12px;
+    color: var(--studio-text-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .brief-pill:hover { color: var(--studio-text); }
+  .brief-pill.selected {
+    background: rgba(201,168,118,0.15);
+    border-color: var(--studio-accent);
+    color: var(--studio-accent);
+  }
+
+  .brief-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brief-radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .brief-radio:hover { border-color: var(--studio-text-soft); }
+  .brief-radio.selected {
+    border-color: var(--studio-accent);
+    background: rgba(201,168,118,0.05);
+  }
+  .brief-radio-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid var(--studio-text-soft);
+    margin-top: 2px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .brief-radio.selected .brief-radio-dot {
+    border-color: var(--studio-accent);
+  }
+  .brief-radio.selected .brief-radio-dot::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: var(--studio-accent);
+    border-radius: 50%;
+  }
+  .brief-radio-content { flex: 1; }
+  .brief-radio-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--studio-text);
+    margin-bottom: 2px;
+  }
+  .brief-radio-desc {
+    font-size: 11px;
+    color: var(--studio-text-soft);
+    line-height: 1.4;
+  }
+
+  .brief-section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--studio-border), transparent);
+    margin: 64px 0 48px;
+  }
+
+  /* Pricing calculator */
+  .pricing-calc {
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+  .pricing-calc-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 80px 90px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--studio-border);
+  }
+  .pricing-calc-row:last-child { border-bottom: none; }
+  .pricing-calc-row-header {
+    font-size: 10px;
+    color: var(--studio-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-bottom: 4px;
+  }
+  .pricing-calc-label { font-size: 12px; color: var(--studio-text); }
+  .pricing-calc-input {
+    background: var(--studio-bg);
+    border: 1px solid var(--studio-border);
+    color: var(--studio-text);
+    padding: 5px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    width: 100%;
+    font-family: 'SF Mono', monospace;
+    text-align: right;
+  }
+  .pricing-calc-input:focus { outline: none; border-color: var(--studio-accent); }
+  .pricing-calc-total {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--studio-accent);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .pricing-calc-summary {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px solid var(--studio-accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .pricing-calc-summary-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--studio-text-soft);
+  }
+  .pricing-calc-summary-value {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--vb-cream);
+  }
+  .pricing-calc-summary-value::after {
+    content: 'in evidenza in landing';
+    display: block;
+    font-family: var(--sans);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--studio-accent);
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  /* ===== Vista Landing ===== */
+  .landing-view {
+    background: var(--vb-cream);
+    color: var(--vb-ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    min-height: 100%;
+  }
+
+  .landing-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--studio-panel);
+    border-bottom: 1px solid var(--studio-border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--studio-text);
+    font-size: 12px;
+  }
+  .landing-toolbar-label {
+    color: var(--studio-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .landing-toolbar-spacer { flex: 1; }
+  .landing-toolbar-btn {
+    padding: 5px 10px;
+    background: transparent;
+    border: 1px solid var(--studio-border);
+    border-radius: 3px;
+    color: var(--studio-text-soft);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .landing-toolbar-btn:hover { color: var(--studio-text); border-color: var(--studio-text-soft); }
+  .landing-toolbar-btn.primary {
+    background: var(--vb-red);
+    color: var(--vb-cream);
+    border-color: var(--vb-red);
+  }
+  .landing-toolbar-btn.primary:hover { background: var(--vb-red-dark); }
+
+  /* HERO landing */
+  .l-hero {
+    min-height: 600px;
+    background: linear-gradient(135deg, var(--vb-red-deep) 0%, var(--vb-red-dark) 60%, var(--vb-red) 100%);
+    color: var(--vb-cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .l-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 20% 30%, rgba(184,149,106,0.15), transparent 50%),
+                      radial-gradient(circle at 80% 70%, rgba(245,235,220,0.08), transparent 50%);
+  }
+  .l-hero-content { position: relative; max-width: 760px; }
+  .l-hero-eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--vb-gold);
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .l-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(40px, 6vw, 68px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+  .l-hero-subtitle {
+    font-family: var(--serif);
+    font-size: clamp(18px, 2.4vw, 24px);
+    font-style: italic;
+    color: rgba(245,235,220,0.85);
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+  .l-hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    font-size: 14px;
+    color: rgba(245,235,220,0.9);
+  }
+  .l-hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .l-hero-meta-item::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--vb-gold);
+  }
+
+  .l-cta {
+    display: inline-block;
+    padding: 16px 36px;
+    background: var(--vb-cream);
+    color: var(--vb-red-deep);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .l-cta:hover {
+    background: var(--vb-cream-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .l-cta-dark {
+    background: var(--vb-red);
+    color: var(--vb-cream);
+  }
+  .l-cta-dark:hover { background: var(--vb-red-dark); }
+
+  .l-cta-meta {
+    display: block;
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,235,220,0.6);
+  }
+
+  /* Sezioni landing */
+  .l-section {
+    padding: 80px 24px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .l-section-narrow { max-width: 680px; }
+
+  .l-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--vb-red);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .l-h2 {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--vb-ink);
+    margin-bottom: 24px;
+  }
+  .l-h3 {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.25;
+    margin-bottom: 14px;
+    color: var(--vb-ink);
+  }
+
+  .l-prose {
+    font-size: 16px;
+    color: var(--vb-ink-soft);
+    margin-bottom: 16px;
+    line-height: 1.75;
+  }
+  .l-prose strong { color: var(--vb-ink); font-weight: 600; }
+
+  .l-pull {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--vb-red);
+    line-height: 1.45;
+    margin: 32px 0;
+    padding-left: 20px;
+    border-left: 2px solid var(--vb-gold);
+  }
+
+  /* Pre-frame hook */
+  .l-prehook {
+    background: var(--vb-cream-dark);
+    padding: 56px 24px;
+    text-align: center;
+  }
+  .l-prehook-text {
+    font-family: var(--serif);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 500;
+    font-style: italic;
+    color: var(--vb-ink);
+    max-width: 720px;
+    margin: 0 auto;
+    line-height: 1.4;
+  }
+
+  /* Qualifying statement */
+  .l-qualifying {
+    background: var(--vb-cream-light);
+    padding: 64px 24px;
+    text-align: center;
+    border-top: 1px solid var(--vb-cream-dark);
+    border-bottom: 1px solid var(--vb-cream-dark);
+  }
+  .l-qualifying-content {
+    max-width: 720px; margin: 0 auto;
+  }
+  .l-qualifying p {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.6vw, 26px);
+    line-height: 1.5;
+    color: var(--vb-ink);
+    font-weight: 400;
+  }
+  .l-qualifying p strong {
+    color: var(--vb-red);
+    font-weight: 600;
+  }
+
+  /* Sequenza immaginativa */
+  .l-imagine {
+    background: linear-gradient(180deg, var(--vb-cream) 0%, var(--vb-cream-dark) 100%);
+    padding: 96px 24px;
+  }
+  .l-imagine-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .l-imagine .l-prose {
+    font-family: var(--serif);
+    font-size: 19px;
+    color: var(--vb-ink);
+    line-height: 1.85;
+    margin-bottom: 24px;
+  }
+  .l-imagine .l-prose:first-of-type::first-letter {
+    font-size: 64px;
+    float: left;
+    line-height: 0.9;
+    padding: 6px 8px 0 0;
+    font-weight: 600;
+    color: var(--vb-red);
+  }
+
+  /* Social proof prima dose */
+  .l-social-first {
+    background: var(--vb-cream);
+    padding: 48px 24px;
+    border-top: 1px solid var(--vb-cream-dark);
+  }
+  .l-social-first-grid {
+    max-width: 880px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  @media (max-width: 700px) {
+    .l-social-first-grid { grid-template-columns: 1fr; }
+  }
+  .l-quote-small {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .l-quote-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--vb-gold);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    color: var(--vb-cream);
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .l-quote-small-content {
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--vb-ink);
+    font-style: italic;
+  }
+  .l-quote-small-author {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--sans);
+    font-style: normal;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--vb-ink-soft);
+    font-weight: 600;
+  }
+
+  /* Pain points / benefits */
+  .l-pain-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 32px;
+  }
+  @media (max-width: 700px) {
+    .l-pain-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+  .l-pain-col h4 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: var(--vb-ink);
+  }
+  .l-pain-list {
+    list-style: none;
+  }
+  .l-pain-list li {
+    padding: 10px 0 10px 24px;
+    position: relative;
+    font-size: 15px;
+    color: var(--vb-ink-soft);
+    line-height: 1.5;
+    border-bottom: 1px solid var(--vb-cream-dark);
+  }
+  .l-pain-list li:last-child { border-bottom: none; }
+  .l-pain-list li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 18px;
+    width: 12px; height: 1px;
+    background: var(--vb-red);
+  }
+  .l-pain-list.benefits li::before {
+    background: var(--vb-gold);
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    top: 14px;
+  }
+
+  /* Mid CTA */
+  .l-cta-band {
+    background: var(--vb-red-deep);
+    padding: 56px 24px;
+    text-align: center;
+    color: var(--vb-cream);
+  }
+  .l-cta-band-text {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-style: italic;
+    margin-bottom: 24px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Programma giornata */
+  .l-schedule {
+    background: var(--vb-cream-light);
+  }
+  .l-schedule-list {
+    margin-top: 32px;
+  }
+  .l-schedule-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--vb-cream-dark);
+  }
+  .l-schedule-item:last-child { border-bottom: none; }
+  .l-schedule-time {
+    font-family: 'SF Mono', monospace;
+    font-size: 13px;
+    color: var(--vb-red);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .l-schedule-content h5 {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin-bottom: 4px;
+    color: var(--vb-ink);
+    font-weight: 500;
+  }
+  .l-schedule-content p {
+    font-size: 14px;
+    color: var(--vb-ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Result in advance */
+  .l-result {
+    background: var(--vb-cream);
+  }
+  .l-result-list {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 32px;
+  }
+  @media (max-width: 700px) { .l-result-list { grid-template-columns: 1fr; } }
+  .l-result-list div {
+    padding: 16px 18px;
+    background: var(--vb-cream-light);
+    border-left: 3px solid var(--vb-gold);
+    font-size: 15px;
+    color: var(--vb-ink);
+  }
+
+  /* Testimonial estesi */
+  .l-testimonials {
+    background: var(--vb-cream-dark);
+  }
+  .l-testimonials-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-top: 36px;
+  }
+  .l-testimonial {
+    background: var(--vb-cream-light);
+    padding: 28px;
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 600px) { .l-testimonial { grid-template-columns: 1fr; } }
+  .l-testimonial-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--vb-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    color: var(--vb-cream);
+    font-size: 28px;
+    font-weight: 500;
+  }
+  .l-testimonial-content {}
+  .l-testimonial-quote {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-style: italic;
+    color: var(--vb-ink);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .l-testimonial-transition {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: rgba(184,149,106,0.06);
+    border-radius: 3px;
+  }
+  @media (max-width: 500px) { .l-testimonial-transition { grid-template-columns: 1fr; } }
+  .l-testimonial-transition-col {
+    font-size: 12px;
+  }
+  .l-testimonial-transition-col-label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--vb-red);
+    font-weight: 600;
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+  .l-testimonial-author {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--vb-ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+
+  /* Bio insegnante */
+  .l-bio {
+    background: var(--vb-cream-light);
+  }
+  .l-bio-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 48px;
+    align-items: start;
+    margin-top: 24px;
+  }
+  @media (max-width: 700px) { .l-bio-grid { grid-template-columns: 1fr; gap: 24px; } }
+  .l-bio-photo {
+    aspect-ratio: 4/5;
+    background: linear-gradient(135deg, var(--vb-gold), var(--vb-red));
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vb-cream);
+    font-family: var(--serif);
+    font-size: 64px;
+    font-weight: 500;
+    box-shadow: 0 12px 32px rgba(74,18,18,0.15);
+  }
+  .l-bio-text { padding-top: 8px; }
+  .l-bio-text .l-prose { font-size: 15px; }
+
+  /* Cosa è incluso */
+  .l-included {
+    background: var(--vb-cream);
+  }
+  .l-included-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 32px;
+  }
+  @media (max-width: 700px) { .l-included-grid { grid-template-columns: 1fr; } }
+  .l-included-col h4 {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: var(--vb-ink);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--vb-cream-dark);
+  }
+  .l-included-col ul {
+    list-style: none;
+  }
+  .l-included-col li {
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--vb-ink-soft);
+    line-height: 1.5;
+    padding-left: 18px;
+    position: relative;
+  }
+  .l-included-col li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 13px;
+    width: 8px; height: 8px;
+    border: 1px solid var(--vb-gold);
+    border-radius: 50%;
+  }
+
+  /* FAQ */
+  .l-faq {
+    background: var(--vb-cream-light);
+  }
+  .l-faq-list { margin-top: 28px; }
+  .l-faq-item {
+    border-bottom: 1px solid var(--vb-cream-dark);
+    padding: 18px 0;
+  }
+  .l-faq-q {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--vb-ink);
+    font-weight: 500;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .l-faq-q::after {
+    content: '+';
+    color: var(--vb-red);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1;
+  }
+  .l-faq-a {
+    font-size: 14px;
+    color: var(--vb-ink-soft);
+    line-height: 1.65;
+    padding-top: 8px;
+  }
+
+  /* Pricing */
+  .l-pricing {
+    background: var(--vb-cream-dark);
+    text-align: center;
+  }
+  .l-pricing-headline {
+    font-family: var(--serif);
+    font-size: clamp(48px, 7vw, 76px);
+    font-weight: 500;
+    color: var(--vb-red);
+    line-height: 1;
+    margin: 18px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .l-pricing-headline .from {
+    font-size: 0.45em;
+    color: var(--vb-ink-soft);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .l-pricing-tagline {
+    font-size: 15px;
+    color: var(--vb-ink-soft);
+    margin-bottom: 32px;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .l-pricing-rooms {
+    max-width: 600px;
+    margin: 32px auto;
+    background: var(--vb-cream-light);
+    border-radius: 4px;
+    padding: 8px;
+  }
+  .l-pricing-room {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 14px 18px;
+    align-items: center;
+    border-radius: 3px;
+    gap: 16px;
+  }
+  .l-pricing-room.default {
+    background: rgba(184,149,106,0.1);
+  }
+  .l-pricing-room-label {
+    font-size: 14px;
+    color: var(--vb-ink);
+    text-align: left;
+  }
+  .l-pricing-room-label small {
+    display: block;
+    color: var(--vb-ink-soft);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .l-pricing-room-price {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--vb-red);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .l-conscious {
+    background: var(--vb-cream);
+    border-top: 1px solid var(--vb-cream-dark);
+  }
+  .l-conscious .l-section { padding-top: 64px; padding-bottom: 64px; }
+  .l-conscious-tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  @media (max-width: 600px) { .l-conscious-tiers { grid-template-columns: 1fr; } }
+  .l-conscious-tier {
+    padding: 18px;
+    border: 1px solid var(--vb-cream-dark);
+    border-radius: 4px;
+    text-align: center;
+  }
+  .l-conscious-tier-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--vb-red);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .l-conscious-tier-price {
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--vb-ink);
+    margin-bottom: 4px;
+  }
+  .l-conscious-tier-desc {
+    font-size: 12px;
+    color: var(--vb-ink-soft);
+    line-height: 1.4;
+  }
+
+  /* Final CTA */
+  .l-final-cta {
+    background: var(--vb-red-deep);
+    color: var(--vb-cream);
+    text-align: center;
+    padding: 96px 24px;
+  }
+  .l-final-cta h2 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    margin-bottom: 18px;
+    color: var(--vb-cream);
+  }
+  .l-final-cta-sub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 20px;
+    color: rgba(245,235,220,0.85);
+    margin-bottom: 36px;
+  }
+
+  /* P.S. */
+  .l-ps {
+    background: var(--vb-cream);
+    padding: 48px 24px;
+    border-top: 1px solid var(--vb-cream-dark);
+  }
+  .l-ps-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 600px) { .l-ps-inner { flex-direction: column; } }
+  .l-ps-label {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-style: italic;
+    color: var(--vb-red);
+    flex-shrink: 0;
+  }
+  .l-ps-text {
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--vb-ink);
+    font-style: italic;
+  }
+
+  /* Footer */
+  .l-footer {
+    background: var(--vb-ink);
+    color: rgba(245,235,220,0.65);
+    padding: 40px 24px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .l-footer a {
+    color: rgba(245,235,220,0.85);
+    text-decoration: none;
+    margin: 0 12px;
+  }
+
+  /* ===== BLOCCHI BRAND (luogo, camere, cucina) ===== */
+  .l-brand-block {
+    position: relative;
+    overflow: hidden;
+  }
+  .l-brand-block .l-prose {
+    font-size: 16.5px;
+    line-height: 1.85;
+    margin-bottom: 20px;
+  }
+  .l-brand-block .l-section { padding-top: 90px; padding-bottom: 90px; }
+  .l-brand-block .l-h2 {
+    font-size: clamp(28px, 3.6vw, 40px);
+    margin-bottom: 32px;
+    max-width: 760px;
+  }
+
+  /* Luogo: terra/bosco, sfondo profondo */
+  .l-brand-location {
+    background:
+      linear-gradient(180deg, var(--vb-cream-light) 0%, var(--vb-cream) 100%);
+    border-top: 1px solid var(--vb-cream-dark);
+    border-bottom: 1px solid var(--vb-cream-dark);
+    position: relative;
+  }
+  .l-brand-location::before {
+    content: '';
+    position: absolute;
+    top: 40px; left: 50%;
+    transform: translateX(-50%);
+    width: 1px; height: 24px;
+    background: var(--vb-gold);
+  }
+  .l-brand-location .l-prose:first-of-type::first-letter {
+    font-family: var(--serif);
+    font-size: 56px;
+    float: left;
+    line-height: 0.9;
+    padding: 6px 10px 0 0;
+    color: var(--vb-red);
+    font-weight: 500;
+  }
+
+  /* Camere: più caldo, più intimo */
+  .l-brand-rooms {
+    background: var(--vb-cream-dark);
+    color: var(--vb-ink);
+    text-align: left;
+  }
+  .l-brand-rooms .l-prose {
+    font-size: 15.5px;
+  }
+
+  /* Cucina: tono caldo, dorato */
+  .l-brand-food {
+    background: linear-gradient(135deg, #F8EFDD 0%, #F0E2C8 100%);
+    border-top: 1px solid var(--vb-gold);
+  }
+  .l-brand-food::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--vb-gold), transparent);
+  }
+  .l-brand-food .l-h2 {
+    font-style: italic;
+  }
+
+  /* ===== GALLERIE blocchi brand ===== */
+
+  /* Galleria luogo: layout asimmetrico tipo magazine, dopo il 3° paragrafo */
+  .l-brand-gallery {
+    display: grid;
+    gap: 12px;
+    margin: 32px 0 48px;
+  }
+  .l-brand-gallery-1 { grid-template-columns: 1fr; }
+  .l-brand-gallery-2 { grid-template-columns: 1fr 1fr; }
+  .l-brand-gallery-3 {
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .l-brand-gallery-3 .l-brand-gallery-item-0 { grid-row: span 2; }
+  .l-brand-gallery-4 {
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: repeat(2, 180px);
+  }
+  .l-brand-gallery-4 .l-brand-gallery-item-0 { grid-row: span 2; }
+  @media (max-width: 700px) {
+    .l-brand-gallery-3, .l-brand-gallery-4 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+    }
+    .l-brand-gallery-3 .l-brand-gallery-item-0,
+    .l-brand-gallery-4 .l-brand-gallery-item-0 {
+      grid-column: span 2;
+      grid-row: auto;
+      aspect-ratio: 16/9;
+    }
+  }
+  .l-brand-gallery-item {
+    aspect-ratio: 4/3;
+    background: var(--vb-cream-dark);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(74,18,18,0.08);
+  }
+  .l-brand-gallery-4 .l-brand-gallery-item {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .l-brand-gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Camere: layout 2 colonne testo + galleria */
+  .l-rooms-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .l-rooms-content { grid-template-columns: 1fr; } }
+  .l-rooms-text .l-prose:first-child {
+    margin-top: 0;
+  }
+  .l-rooms-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .l-rooms-gallery-item {
+    aspect-ratio: 4/5;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(74,18,18,0.1);
+  }
+  .l-rooms-gallery-item-0 {
+    grid-column: span 2;
+    aspect-ratio: 16/10;
+  }
+  .l-rooms-gallery-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Cucina: griglia di 4 quadrate con didascalia */
+  .l-food-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 32px 0;
+  }
+  @media (max-width: 800px) { .l-food-gallery { grid-template-columns: 1fr 1fr; } }
+  .l-food-gallery-item {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--vb-cream-dark);
+  }
+  .l-food-gallery-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.5s;
+  }
+  .l-food-gallery-item:hover img { transform: scale(1.05); }
+  .l-food-gallery-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 14px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: var(--vb-cream);
+    font-family: var(--serif);
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  /* ===== Immagini reali in bio e testimonial ===== */
+  .l-bio-photo-real {
+    background: var(--vb-cream-dark);
+    padding: 0;
+  }
+  .l-bio-photo-real img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .l-testimonial-avatar-real {
+    background: var(--vb-cream-dark);
+    padding: 0;
+    overflow: hidden;
+  }
+  .l-testimonial-avatar-real img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Programma giornata: foto evocativa */
+  .l-schedule-image {
+    margin: 32px 0;
+    aspect-ratio: 16/7;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 12px 32px rgba(74,18,18,0.1);
+  }
+  .l-schedule-image img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* ===== LAYOUT EDITORIALE alternato testo/immagine ===== */
+  .l-editorial-row {
+    max-width: 1200px;
+    margin: 0 auto 60px;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .l-editorial-row:last-child { margin-bottom: 80px; }
+  @media (max-width: 800px) {
+    .l-editorial-row {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 0 24px;
+      margin-bottom: 40px;
+    }
+    /* Su mobile, l'immagine sempre prima del testo per chiarezza */
+    .l-editorial-row .l-editorial-img,
+    .l-editorial-row .l-editorial-img-stack { order: -1; }
+  }
+  .l-editorial-row-reverse .l-editorial-img,
+  .l-editorial-row-reverse .l-editorial-img-stack { order: 0; }
+  .l-editorial-row-reverse .l-editorial-text { order: 1; }
+  @media (max-width: 800px) {
+    .l-editorial-row-reverse .l-editorial-text { order: 1; }
+    .l-editorial-row-reverse .l-editorial-img,
+    .l-editorial-row-reverse .l-editorial-img-stack { order: -1; }
+  }
+
+  .l-editorial-text {
+    max-width: 540px;
+  }
+  .l-editorial-text .l-prose {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .l-editorial-text .l-prose:last-child {
+    margin-bottom: 0;
+  }
+
+  .l-editorial-img {
+    aspect-ratio: 4/5;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 16px 40px rgba(74,18,18,0.12);
+  }
+  .l-editorial-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s;
+  }
+  .l-editorial-img:hover img { transform: scale(1.02); }
+
+  .l-editorial-img-empty {
+    /* spazio vuoto quando manca l'immagine - mantiene la griglia */
+    min-height: 200px;
+  }
+
+  /* Stack di 2 immagini (es. cucina ultima riga) */
+  .l-editorial-img-stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .l-editorial-img-stack .l-editorial-thumb {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(74,18,18,0.1);
+  }
+  .l-editorial-img-stack .l-editorial-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Thumbs inline nel testo (es. luogo, due piccole sotto i paragrafi 3+4) */
+  .l-editorial-thumbs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .l-editorial-thumb {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 6px 16px rgba(74,18,18,0.1);
+  }
+  .l-editorial-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* Pause: sezione testuale breve a tutta larghezza tra le righe editoriali */
+  .l-editorial-pause {
+    text-align: center;
+    padding: 24px 24px 60px;
+    max-width: 760px;
+  }
+  .l-prose-large {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.4vw, 26px);
+    line-height: 1.45;
+    color: var(--vb-ink);
+    font-style: italic;
+    margin-bottom: 0;
+  }
+
+  /* Camere: striscia di 2 immagini a fondo blocco (mostra altre tipologie camera) */
+  .l-rooms-bottom-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: -20px;
+    margin-bottom: 60px;
+  }
+  .l-rooms-strip-item {
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 8px 20px rgba(74,18,18,0.08);
+  }
+  .l-rooms-strip-item img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  @media (max-width: 700px) {
+    .l-rooms-bottom-strip { grid-template-columns: 1fr; }
+  }
+
+  /* Dropcap (capolettera) */
+  .l-dropcap {
+    font-family: var(--serif);
+    font-size: 64px;
+    line-height: 0.9;
+    float: left;
+    padding: 8px 4px 0 0;
+    margin: 0;
+    color: var(--vb-red);
+    font-weight: 500;
+    /* Compensa il kerning naturale della V/A in Cormorant */
+    margin-right: -2px;
+  }
+
+  /* Aggiusto i blocchi brand: il l-section ora contiene solo eyebrow+h2 in alto */
+  .l-brand-block .l-section {
+    padding-top: 80px;
+    padding-bottom: 32px;
+    text-align: center;
+    max-width: 760px;
+  }
+  .l-brand-block .l-section .l-h2 {
+    margin-bottom: 16px;
+  }
+  /* L'ultima sezione del blocco non ha bordo inferiore extra */
+  .l-brand-block:last-of-type {
+    padding-bottom: 40px;
+  }
+
+  /* ===== Override CSS vecchi che non servono più ===== */
+  .l-rooms-content,
+  .l-rooms-text,
+  .l-rooms-gallery,
+  .l-food-gallery,
+  .l-brand-gallery {
+    /* Resi obsoleti dal nuovo layout editoriale, ma li lascio definiti per fallback */
+  }
+
+  /* Annotation labels (commenti laterali del framework) */
+  .annot {
+    position: relative;
+  }
+  .annot::after {
+    content: attr(data-annot);
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(74,18,18,0.85);
+    color: var(--vb-cream);
+    font-family: var(--sans);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-weight: 600;
+    z-index: 5;
+  }
+  .annotations-on .annot::after { opacity: 1; }
+  .annotations-on .annot {
+    box-shadow: 0 0 0 2px rgba(184,149,106,0.3) inset;
+  }
+
+  /* Placeholder marker */
+  .placeholder {
+    background: rgba(200, 80, 80, 0.06);
+    border: 1px dashed rgba(200, 80, 80, 0.35);
+    padding: 14px 16px;
+    border-radius: 4px;
+    color: rgba(140, 50, 50, 0.85);
+    font-size: 13px;
+    font-style: italic;
+  }
+  .placeholder::before {
+    content: 'DA COMPILARE NEL BRIEF — ';
+    font-style: normal;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--vb-red);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 120px 40px;
+    color: var(--studio-text-soft);
+  }
+  .empty-state h2 {
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--vb-cream);
+    margin-bottom: 12px;
+  }
+
+  /* ===== Pannello revisione (sezione per sezione) ===== */
+  .review-panel {
+    position: fixed;
+    right: 0; top: 60px; bottom: 0;
+    width: 360px;
+    background: var(--studio-panel);
+    border-left: 1px solid var(--studio-border);
+    z-index: 20;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.3s;
+  }
+  .review-panel.open { transform: translateX(0); }
+  .review-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--studio-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .review-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--vb-cream);
+  }
+  .review-close {
+    background: transparent;
+    border: 1px solid var(--studio-border);
+    color: var(--studio-text-soft);
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .review-section {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--studio-border);
+  }
+  .review-section-name {
+    font-size: 11px;
+    color: var(--studio-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .review-section-status {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .review-section-status.ok { background: rgba(107,142,90,0.15); color: var(--state-filled); }
+  .review-section-status.empty { background: rgba(204,102,102,0.15); color: var(--state-empty); }
+  .review-section-status.warn { background: rgba(200,163,71,0.15); color: var(--state-warning); }
+
+  .review-section-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .review-action-btn {
+    padding: 5px 9px;
+    background: transparent;
+    border: 1px solid var(--studio-border);
+    color: var(--studio-text-soft);
+    font-size: 11px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .review-action-btn:hover { color: var(--studio-accent); border-color: var(--studio-accent); }
+
+  /* Modal HTML output */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 800px;
+    max-height: 85vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--studio-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--vb-cream);
+  }
+  .modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal pre {
+    background: var(--studio-bg);
+    padding: 16px;
+    border-radius: 4px;
+    color: var(--studio-text-soft);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--studio-border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-accent);
+    color: var(--studio-text);
+    padding: 12px 20px;
+    border-radius: 4px;
+    font-size: 13px;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Hidden by default */
+  .hidden { display: none !important; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--studio-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--studio-border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--studio-text-soft); }
+</style>
+</head>
+<body>
+
+<!-- Studio container -->
+<div class="studio">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      Valle Benedetta <span>Landing Generator</span>
+    </div>
+
+    <div class="topbar-tabs">
+      <button class="topbar-tab active" data-view="brief">Brief</button>
+      <button class="topbar-tab" data-view="landing">Landing</button>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <div id="save-indicator" style="font-size:11px;letter-spacing:0.02em;margin-right:6px;color:var(--state-filled);">✓ Salvato</div>
+
+    <div class="file-menu">
+      <button class="topbar-action topbar-secondary" id="btn-file-menu">File ▾</button>
+      <div class="file-menu-dropdown" id="file-menu-dropdown">
+        <button class="file-menu-item" id="menu-export-json">
+          <span class="file-menu-icon">↓</span>
+          <span>
+            <strong>Esporta brief (JSON)</strong>
+            <small>Backup del tuo lavoro, da conservare al sicuro</small>
+          </span>
+        </button>
+        <button class="file-menu-item" id="menu-import-json">
+          <span class="file-menu-icon">↑</span>
+          <span>
+            <strong>Importa brief (JSON)</strong>
+            <small>Carica un backup precedente</small>
+          </span>
+        </button>
+        <div class="file-menu-divider"></div>
+        <button class="file-menu-item" id="menu-export-html">
+          <span class="file-menu-icon">⬇</span>
+          <span>
+            <strong>Esporta HTML pubblicabile</strong>
+            <small>Per la pubblicazione finale</small>
+          </span>
+        </button>
+        <div class="file-menu-divider"></div>
+        <button class="file-menu-item file-menu-item-danger" id="menu-reset">
+          <span class="file-menu-icon">↺</span>
+          <span>
+            <strong>Reset al brief di esempio</strong>
+            <small>Riporta tutto al modello iniziale</small>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-mode">
+      <span class="topbar-mode-label">Modalità</span>
+      <div class="mode-toggle">
+        <button class="mode-btn active" data-mode="template">Template fill</button>
+        <button class="mode-btn" data-mode="api">API live</button>
+      </div>
+    </div>
+
+    <button class="topbar-action" id="btn-generate">Genera landing</button>
+  </div>
+
+  <!-- SIDEBAR (lista sezioni brief) -->
+  <aside class="sidebar" id="sidebar">
+    <!-- popolata da JS -->
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-label">
+        <span>Completamento</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="sidebar-progress-bar">
+        <div class="sidebar-progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CANVAS (vista brief o landing) -->
+  <main class="canvas" id="canvas">
+    <!-- Vista Brief -->
+    <div id="view-brief" class="brief-view">
+      <!-- iniettata dal JS -->
+    </div>
+
+    <!-- Vista Landing -->
+    <div id="view-landing" class="landing-view hidden">
+      <!-- iniettata dal JS -->
+    </div>
+  </main>
+
+</div>
+
+<!-- Modal export -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">HTML pronto per la pubblicazione</div>
+      <button class="topbar-action" style="background:transparent;border:1px solid var(--studio-border);color:var(--studio-text);" onclick="document.getElementById('modal-export').classList.remove('open')">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--studio-text-soft);font-size:12px;margin-bottom:12px;">Copia questo HTML e passalo a chi pubblica. È auto-contenuto: include CSS inline e usa solo i font Google standard.</p>
+      <pre id="export-html"></pre>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-action" style="background:transparent;border:1px solid var(--studio-border);color:var(--studio-text);" id="btn-copy-html">Copia HTML</button>
+      <button class="topbar-action" id="btn-download-html">Scarica file .html</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   BLOCCHI BRAND — testi autoritativi riutilizzabili in tutte le landing
+   Non vengono modificati per ogni ritiro. Il marketer può solo
+   includere/escludere ciascun blocco nella landing.
+   ============================================================ */
+const BRAND_BLOCKS = {
+  location: {
+    id: 'location',
+    label: 'Il luogo — Villa Sambuca',
+    eyebrow: 'Dove si svolge',
+    headline: 'Valle Benedetta Retreat Center, dove l\'ambiente diventa parte del lavoro interiore.',
+    paragraphs: [
+      'Valle Benedetta si trova sulle colline silenziose sopra Livorno, circondata da boschi e cielo aperto. La terra stessa ha una qualità protettiva, raccolta, ampia, intatta. Qui non c\'è fretta. L\'aria è fresca, sfiorata dal mare vicino. I suoni si attenuano. Il respiro si approfondisce.',
+      'Il sistema nervoso inizia a regolarsi prima ancora che tu te ne accorga. E da questa quiete, la vera trasformazione diventa possibile.',
+      'Soggiornerai a Villa Sambuca, restaurata con amore utilizzando materiali naturali come mattoni in canapa e intonaco a calce. La casa respira. L\'atmosfera è calda, radicata, viva. Le grandi finestre della sala meditazione si aprono verso alberi maestosi, lasciando entrare luce e verde anche nel silenzio.',
+      'Lo spazio è ampio ma intimo, abbastanza aperto da farti sentire libero, abbastanza raccolto da farti sentire al sicuro. I pavimenti in legno radicano il corpo. Il bosco assorbe i rumori in eccesso. La presenza arriva con naturalezza.',
+      'Fuori, sulle terrazze in legno, sei subito nella natura. Tra una sessione e l\'altra puoi camminare nei sentieri del bosco, sederti sotto gli alberi o semplicemente lasciare che ciò che si è mosso dentro di te trovi integrazione. Qui le intuizioni non restano astratte — mettono radici nel corpo.'
+    ],
+    images: [
+      { url: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=1200&q=80', caption: 'Villa Sambuca dall\'esterno', placeholder: 'Villa Sambuca esterno' },
+      { url: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=800&q=80', caption: 'Sala meditazione', placeholder: 'Sala di pratica' },
+      { url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80', caption: 'Bosco intorno al centro', placeholder: 'Bosco' },
+      { url: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&q=80', caption: 'Terrazza in legno', placeholder: 'Terrazze esterne' }
+    ]
+  },
+  rooms: {
+    id: 'rooms',
+    label: 'Le camere — Il tuo spazio',
+    eyebrow: 'Dove riposerai',
+    headline: 'Il tuo spazio per riposare.',
+    paragraphs: [
+      'Gli alloggi al Valle Benedetta Retreat Center uniscono design moderno e raffinato a principi ecologici.',
+      'Camere luminose, alcune con patio in legno o balcone privato, perfette per momenti di riflessione personale. Ogni dettaglio, dai prodotti biologici per la cura del corpo ai materiali naturali, esprime un impegno concreto verso sostenibilità e comfort.',
+      'Che tu scelga una suite privata, una camera condivisa o un dormitorio, troverai uno spazio accogliente che sa di casa.',
+      'Qui puoi rilassarti profondamente, stare nella natura e creare nuove amicizie con anime affini. La cura intrecciata in ogni aspetto del retreat, dai materiali allo staff attento, crea un santuario in cui puoi semplicemente essere te stesso.',
+      'Alla fine del retreat, lascerai Valle Benedetta rinfrescato, ispirato e profondamente connesso.'
+    ],
+    images: [
+      { url: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&q=80', caption: 'Camera doppia', placeholder: 'Camera doppia' },
+      { url: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=800&q=80', caption: 'Suite privata', placeholder: 'Suite privata' },
+      { url: 'https://images.unsplash.com/photo-1540518614846-7eded433c457?w=800&q=80', caption: 'Bagno con prodotti bio', placeholder: 'Dettaglio bagno' },
+      { url: 'https://images.unsplash.com/photo-1616627052149-22c4f8a6316e?w=800&q=80', caption: 'Patio privato', placeholder: 'Patio in legno' }
+    ]
+  },
+  food: {
+    id: 'food',
+    label: 'La cucina — Chef Simone Cipriani',
+    eyebrow: 'Cosa mangerai',
+    headline: 'Nutrimento che sostiene la chiarezza.',
+    paragraphs: [
+      'La trasformazione non è solo intuizione. È anche il corpo che si sente abbastanza al sicuro da potersi ammorbidire. Al Valle Benedetta Retreat Center, i pasti sono parte integrante dell\'esperienza.',
+      'Ogni pasto è un piccolo viaggio nella nostra sala da pranzo progettata con cura. Le grandi vetrate si aprono sul verde rigoglioso, come se stessi mangiando tra gli alberi. I pavimenti in legno e il deck creano un\'atmosfera calda e intima, perfetta per rilassarsi e condividere.',
+      'Assaporerai piatti preparati con ingredienti freschissimi, con verdure biologiche raccolte direttamente dal nostro orto. Il menu unisce armoniosamente tradizione locale e ispirazioni internazionali, per nutrire corpo e mente.',
+      'La colazione è leggera e vitale, frutta fresca e proposte sane che danno energia senza appesantire. Il pranzo è radicante ed equilibrato. La cena porta calore e senso di compimento, invitando il corpo al riposo serale.',
+      'Il nostro chef stellato Simone Cipriani e lo staff attento rendono ogni pasto un\'esperienza memorabile. Esigenze alimentari specifiche, incluse opzioni senza glutine o latticini, sono accolte con cura. Non devi preoccuparti di nulla. Sei sostenuto.',
+      'E quando il corpo si sente nutrito in questo modo, qualcosa di sottile accade: la mente diventa più chiara, il cuore più aperto, il lavoro interiore si approfondisce senza forzature. Qui, anche il mangiare diventa parte del ritorno a te stesso.'
+    ],
+    images: [
+      { url: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80', caption: 'Sala da pranzo', placeholder: 'Sala da pranzo' },
+      { url: 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=800&q=80', caption: 'Verdure dall\'orto', placeholder: 'Verdure biologiche' },
+      { url: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&q=80', caption: 'Piatto della cena', placeholder: 'Piatto della cena' },
+      { url: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80', caption: 'Colazione del mattino', placeholder: 'Colazione' }
+    ]
+  }
+};
+
+/* ============================================================
+   SCHEMA del BRIEF — definisce la struttura, le sezioni, i campi
+   ============================================================ */
+const BRIEF_SCHEMA = [
+  {
+    group: 'Strategia di campagna',
+    sections: [
+      {
+        id: 'campaign',
+        label: 'Posizionamento di campagna',
+        frameworks: ['weare'],
+        fields: [
+          { id: 'retreat_name', label: 'Nome del ritiro', type: 'text', required: true, placeholder: 'es. Mi fido e mi affido' },
+          { id: 'subtitle', label: 'Sottotitolo (promessa breve)', type: 'text', required: true, placeholder: 'es. Ritrova fiducia nei tuoi passi', help: 'Una frase breve che esprime cosa porterà a casa il partecipante.' },
+          { id: 'dates', label: 'Date', type: 'text', required: true, placeholder: 'es. 15-17 maggio 2026' },
+          { id: 'location', label: 'Location', type: 'text', required: true, placeholder: 'es. Villa Sambuca, Valle Benedetta', defaultValue: 'Villa Sambuca, Valle Benedetta' },
+          { id: 'schwartz', label: 'Livello Schwartz dell\'avatar all\'atterraggio', type: 'radio', required: true, help: 'A che livello di consapevolezza è la persona quando atterra sulla landing? Influenza il tono del pre-frame e del qualifying.', options: [
+            { value: 'unaware', label: 'Unaware', desc: 'Non sa di avere il problema' },
+            { value: 'problem', label: 'Problem Aware', desc: 'Sente disagio, non lo ha nominato' },
+            { value: 'solution', label: 'Solution Aware', desc: 'Sa che esistono ritiri / percorsi' },
+            { value: 'product', label: 'Product Aware', desc: 'Conosce VB, è in newsletter, indeciso' },
+            { value: 'most', label: 'Most Aware', desc: 'Già pronto, manca solo il via' }
+          ]},
+          { id: 'traffic_source', label: 'Da dove arriva il traffico principale', type: 'radio', help: 'Influenza quanto contesto serve in apertura.', options: [
+            { value: 'meta_cold', label: 'Meta freddo (interesse mindfulness/yoga)' },
+            { value: 'meta_retarget', label: 'Meta retargeting (già visitato il sito)' },
+            { value: 'email', label: 'Email lista newsletter VB' },
+            { value: 'google', label: 'Google Search intento attivo' },
+            { value: 'organic', label: 'Passaparola / organico Instagram' }
+          ]},
+          { id: 'hero_image_url', label: 'Foto hero (sfondo full-bleed)', type: 'image_url', help: 'URL Cloudinary, Imgur o sito VB. Formato consigliato: orizzontale 16:9 o panoramica, almeno 1600px di larghezza. Tema: naturale, evocativo, coerente col tema del ritiro.' }
+        ]
+      }
+    ]
+  },
+  {
+    group: 'Avatar & Identità',
+    sections: [
+      {
+        id: 'avatar',
+        label: 'Avatar del partecipante',
+        frameworks: ['rosenthal'],
+        fields: [
+          { id: 'avatar_who', label: 'Identità del partecipante (sii specifico)', type: 'textarea', required: true, help: 'Donna/uomo? Età? Situazione di vita? Cosa ha già provato? Più è specifico, più il qualifying funziona.', placeholder: 'es. Donna 35-50, professionista o ex-professionista, ha già fatto yoga/terapia/coaching, sente che è il momento di un passo successivo. In transizione o ipercontrollata.' },
+          { id: 'avatar_pains', label: 'I 3 dolori dominanti', type: 'list', required: true, help: 'Frasi specifiche, in prima persona se possibile. Non "stress" ma "non riesco a fermarmi senza sentirmi in colpa".', minItems: 2, maxItems: 5 },
+          { id: 'avatar_desires', label: 'Cosa vuole portare a casa (3 desideri)', type: 'list', required: true, help: 'Risultati concreti che il lettore può immaginare. Non "stare bene" ma "decidere senza dubitare".', minItems: 2, maxItems: 5 },
+          { id: 'avatar_objections', label: '3 obiezioni psicologiche specifiche', type: 'list', required: true, help: 'Le voci interne che bloccano la prenotazione. Non "costa troppo" ma "non sono all\'altezza del gruppo".', minItems: 2, maxItems: 5 }
+        ]
+      },
+      {
+        id: 'qualifying',
+        label: 'Qualifying Statement',
+        frameworks: ['rosenthal'],
+        fields: [
+          { id: 'qualifying_x', label: '[X] Tipo di persona', type: 'text', required: true, placeholder: 'es. donna che ha imparato a stare in piedi da sola ma ha smesso di fidarsi del proprio sentire', help: 'Sii preciso. Chi non corrisponde deve autoescludersi.' },
+          { id: 'qualifying_y', label: '[Y] Pronta/o a...', type: 'text', required: true, placeholder: 'es. fermarti per due giorni e ascoltare cosa il tuo corpo ti sta già dicendo', help: 'Verbo + oggetto. Cosa farà concretamente.' },
+          { id: 'qualifying_z', label: '[Z] Tipo di ritiro', type: 'text', required: true, placeholder: 'es. un ritiro esperienziale di affidamento e radicamento nella natura toscana', help: 'Descrizione breve del contenitore.' },
+          { id: 'qualifying_w', label: '[W] Cosa porterai a casa', type: 'text', required: true, placeholder: 'es. una nuova chiarezza nelle tue scelte e un passo più vero nella vita', help: 'Risultato emotivo concreto.' }
+        ]
+      }
+    ]
+  },
+  {
+    group: 'Esperienza & Programma',
+    sections: [
+      {
+        id: 'imagine',
+        label: 'Sequenza Immaginativa',
+        frameworks: ['rosenthal'],
+        fields: [
+          { id: 'imagine_scene', label: 'Scegli UNA scena del ritiro da raccontare', type: 'textarea', required: true, help: 'Una sola esperienza intensa. Niente collage. Es: "il momento del rituale del fuoco la sera del primo giorno", oppure "la camminata nel bosco al mattino in silenzio".', placeholder: 'es. La camminata silenziosa nel bosco la mattina del secondo giorno' },
+          { id: 'imagine_senses', label: 'Sensi attivati (dettagli sensoriali concreti)', type: 'textarea', required: true, help: 'Cosa vedi, senti (suono), tocchi, odori, senti sulla pelle. Sii cinematografico.', placeholder: 'es. I tuoi piedi sulle foglie umide, l\'odore della terra dopo la pioggia, il silenzio rotto solo dal vento, il calore del primo sole sulla pelle.' }
+        ]
+      },
+      {
+        id: 'schedule',
+        label: 'Programma giornata tipo',
+        frameworks: ['brunson'],
+        fields: [
+          { id: 'schedule_intro', label: 'Frase di apertura', type: 'text', placeholder: 'es. Ogni giornata è un ritmo che alterna pratica, silenzio e condivisione.' },
+          { id: 'schedule_image_url', label: 'Foto evocativa per la sezione programma (opzionale)', type: 'image_url', help: 'Una foto di una pratica, alba, momento simbolico. Formato orizzontale 16:9.' },
+          { id: 'schedule_blocks', label: 'Blocchi della giornata (orario + nome + descrizione)', type: 'schedule', required: true, help: 'Mostra concretezza. 5-8 blocchi sono sufficienti.' }
+        ]
+      },
+      {
+        id: 'activities',
+        label: 'Attività e pratiche del ritiro',
+        frameworks: ['rosenthal'],
+        fields: [
+          { id: 'activities_list', label: 'Lista delle pratiche/attività principali', type: 'list', required: true, help: 'Quello che il partecipante FARÀ concretamente.', minItems: 3, maxItems: 10 },
+          { id: 'activity_intensity_note', label: 'Nota sull\'intensità (opzionale)', type: 'textarea', help: 'Se il ritiro è intenso, dirlo apertamente aumenta credibilità.' }
+        ]
+      }
+    ]
+  },
+  {
+    group: 'Prove sociali',
+    sections: [
+      {
+        id: 'social_first',
+        label: 'Social proof — prima dose (1-2 quote brevi)',
+        frameworks: ['wiebe'],
+        fields: [
+          { id: 'micro_quotes', label: 'Micro-testimonianze (1-2)', type: 'micro_quotes', help: 'Per il blocco subito dopo la sequenza immaginativa. 1-2 righe ciascuna.' }
+        ]
+      },
+      {
+        id: 'testimonials',
+        label: 'Testimonial estesi',
+        frameworks: ['wiebe'],
+        fields: [
+          { id: 'testimonials_list', label: 'Testimonianze complete (min 3)', type: 'testimonials', required: true, help: 'Foto + nome + città + frase + struttura prima/dopo. Mai anonimi.' }
+        ]
+      }
+    ]
+  },
+  {
+    group: 'Bio facilitatore',
+    sections: [
+      {
+        id: 'bio',
+        label: 'Bio insegnante (hero\'s journey, non CV)',
+        frameworks: ['kern', 'rosenthal'],
+        fields: [
+          { id: 'bio_name', label: 'Nome facilitatrice/o', type: 'text', required: true, placeholder: 'es. Francesca Greco' },
+          { id: 'bio_photo_url', label: 'Foto della facilitatrice/o', type: 'image_url', help: 'Ritratto in formato verticale 4:5 (almeno 600x750px). Il sistema cade su avatar testuale con iniziali se vuoto.' },
+          { id: 'bio_photo_credit', label: 'Iniziali per avatar (fallback se foto vuota)', type: 'text', placeholder: 'FG' },
+          { id: 'bio_opening_result', label: 'Apertura: "Result in advance" (Kern)', type: 'textarea', required: true, help: 'Apri con una trasformazione che il lettore desidera, NON con il CV.', placeholder: 'es. "Tornare a fidarsi delle proprie scelte non è un atto di volontà — è una pratica del corpo. È quello che ho visto succedere a centinaia di donne dopo questo ritiro."' },
+          { id: 'bio_journey', label: 'La sua storia (problema → scoperta → metodo)', type: 'textarea', required: true, help: '3-4 paragrafi narrativi. Perché può accompagnare in QUESTO lavoro specifico.' },
+          { id: 'bio_why_vb', label: 'Perché ha scelto Valle Benedetta', type: 'textarea', help: 'Connessione tra la guida e il luogo.' }
+        ]
+      }
+    ]
+  },
+  {
+    group: 'Offerta & Pricing',
+    sections: [
+      {
+        id: 'pricing',
+        label: 'Pricing a 2 livelli',
+        frameworks: ['weare'],
+        fields: [
+          { id: 'pricing_main_amount', label: 'Prezzo principale in evidenza (€)', type: 'number', required: true, help: 'UN numero. Il prezzo della fascia più comune, già calcolato.', placeholder: '410' },
+          { id: 'pricing_main_label', label: 'Etichetta sotto il prezzo', type: 'text', required: true, placeholder: 'es. a persona, tutto compreso (camera quadrupla)', defaultValue: 'a persona, tutto compreso' },
+          { id: 'pricing_what_includes', label: 'Cosa significa "tutto compreso"', type: 'textarea', placeholder: 'es. 2 notti pensione completa + tutte le pratiche + materiali' },
+          { id: 'pricing_rooms', label: 'Tipologie camera (secondo step)', type: 'rooms', required: true },
+          { id: 'pricing_conscious_enabled', label: 'Includere sezione "partecipazione consapevole"?', type: 'radio', options: [
+            { value: 'yes', label: 'Sì, in fondo dopo il pricing' },
+            { value: 'no', label: 'No, non per questo ritiro' }
+          ]},
+          { id: 'pricing_conscious_intro', label: 'Frase introduttiva partecipazione consapevole', type: 'textarea', help: 'Tono valoriale, non commerciale.' },
+          { id: 'pricing_conscious_tiers', label: 'Tre fasce (sostenuto/sostenibile/sostenitore)', type: 'conscious_tiers' }
+        ]
+      },
+      {
+        id: 'included',
+        label: 'Cosa è incluso / non incluso',
+        frameworks: [],
+        fields: [
+          { id: 'included_list', label: 'Cosa è incluso', type: 'list', required: true, minItems: 3 },
+          { id: 'not_included_list', label: 'Cosa NON è incluso', type: 'list' }
+        ]
+      },
+      {
+        id: 'scarcity',
+        label: 'Posti disponibili',
+        frameworks: ['kern'],
+        fields: [
+          { id: 'total_spots', label: 'Posti totali del ritiro', type: 'number', required: true, placeholder: '12' },
+          { id: 'available_spots', label: 'Posti ancora disponibili (oggi)', type: 'number', placeholder: '8' }
+        ]
+      }
+    ]
+  },
+  {
+    group: 'Obiezioni & Chiusura',
+    sections: [
+      {
+        id: 'faq',
+        label: 'FAQ inline (5-7 domande)',
+        frameworks: ['wiebe'],
+        fields: [
+          { id: 'faq_list', label: 'Domande e risposte', type: 'faq', required: true, help: 'Mix di logistiche + psicologiche. 5-7 totali.' }
+        ]
+      },
+      {
+        id: 'cancellation',
+        label: 'Cancellation policy',
+        frameworks: [],
+        fields: [
+          { id: 'cancellation_text', label: 'Testo della policy di cancellazione', type: 'textarea', required: true, placeholder: 'es. Cancellazione entro 30 giorni: rimborso 80%. Entro 14 giorni: rimborso 50%. Dopo: voucher per ritiro successivo entro 12 mesi.' }
+        ]
+      },
+      {
+        id: 'ps',
+        label: 'P.S. (secondo hook)',
+        frameworks: ['kern'],
+        fields: [
+          { id: 'ps_text', label: 'Testo del P.S. (2-3 righe)', type: 'textarea', required: true, help: 'Secondo hook, non ringraziamento. Riassume la trasformazione promessa.' },
+          { id: 'final_cta_image_url', label: 'Foto sfondo CTA finale (opzionale)', type: 'image_url', help: 'Foto evocativa, scura. Sfumatura sopra. Per drammatizzare la chiusura.' }
+        ]
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   STATO + DATI PRECOMPILATI con il brief reale del ritiro
+   ============================================================ */
+const STATE = {
+  view: 'brief',           // 'brief' | 'landing'
+  mode: 'template',        // 'template' | 'api'
+  activeSection: 'campaign',
+  data: {},                // dati del brief
+  annotations: false,      // mostra commenti laterali framework
+  brandBlocks: {           // toggle blocchi brand riutilizzabili
+    location: true,
+    rooms: true,
+    food: true
+  }
+};
+
+// Pre-compilo con il brief di "Mi fido e mi affido"
+const SEED_DATA = {
+  // Campaign
+  retreat_name: 'Mi fido e mi affido',
+  subtitle: 'Lascia che la Fiducia ti riconduca a Casa',
+  dates: '15-17 maggio 2026',
+  location: 'Villa Sambuca, Valle Benedetta',
+  schwartz: 'problem',
+  traffic_source: 'meta_cold',
+  hero_image_url: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=1920&q=85',
+
+  // Avatar
+  avatar_who: 'Mix di profili: donne 35-55 in transizione di vita (lavoro, relazioni, ruolo), persone in momenti di rottura o smarrimento, e chi ha già fatto percorsi (yoga, terapia, coaching) e cerca un passo più radicale di affidamento.',
+  avatar_pains: [
+    'Sfiducia in sé / dubbi costanti su ogni decisione',
+    'Difficoltà a lasciare andare il controllo',
+    'Paura di sbagliare / blocco nelle scelte importanti'
+  ],
+  avatar_desires: [
+    'Ritrovare fiducia nelle proprie scelte e direzione',
+    'Lasciare andare il bisogno di avere tutto sotto controllo',
+    'Sentire di nuovo il proprio sì e il proprio no autentici'
+  ],
+  avatar_objections: [
+    'Non so se sono pronta per un\'esperienza così intensa',
+    'Sarò all\'altezza del gruppo? Ho paura di non capire',
+    'Ho già provato cose simili e non hanno funzionato'
+  ],
+
+  // Qualifying (lascio vuoto - il marketer lo affina)
+  qualifying_x: '',
+  qualifying_y: '',
+  qualifying_z: '',
+  qualifying_w: '',
+
+  // Imagine
+  imagine_scene: 'Il rituale del fuoco la sera del primo giorno, sotto un cielo che si fa scuro lentamente.',
+  imagine_senses: 'Lo scoppiettio della legna, il calore sul viso, il profumo della resina, il silenzio del bosco intorno. La pancia che si scioglie. Le mani che lasciano cadere qualcosa.',
+
+  // Schedule
+  schedule_intro: 'Ogni giornata alterna pratica corporea, silenzio nella natura e tempo di condivisione.',
+  schedule_image_url: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=1600&q=85',
+  schedule_blocks: [
+    { time: '7:00', title: 'Risveglio in silenzio', desc: 'Prima pratica nel bosco, ascolto del corpo che si sveglia.' },
+    { time: '8:30', title: 'Colazione consapevole', desc: 'Cibo dagli orti di Valle Benedetta, in silenzio.' },
+    { time: '10:00', title: 'Cerchio del mattino', desc: 'Pratica esperienziale guidata: ascolto della pancia, lavoro con l\'ombra.' },
+    { time: '13:00', title: 'Pranzo', desc: 'Cucina vegetale dagli orti.' },
+    { time: '15:30', title: 'Camminata di potere', desc: 'Tempo da soli nella natura, gesti simbolici di affidamento.' },
+    { time: '18:00', title: 'Cerchio di condivisione', desc: 'Tempo per ciò che è emerso. Senza giudizio.' },
+    { time: '20:00', title: 'Cena', desc: 'Tempo di radicamento, conversazione lenta.' },
+    { time: '21:30', title: 'Rituale serale', desc: 'Lavoro con gli elementi attorno al fuoco.' }
+  ],
+
+  // Activities
+  activities_list: [
+    'Momenti di silenzio nel bosco',
+    'Cerchi di parola e di condivisione',
+    'Rituali con gli elementi',
+    'Camminate di potere',
+    'Lavoro con l\'ombra',
+    'Pratiche di ascolto della pancia e del cuore',
+    'Tempi di integrazione personale'
+  ],
+  activity_intensity_note: 'È un corso intenso: le giornate iniziano al mattino presto e proseguono fino alla sera. È richiesto un buon livello di presenza, disponibilità a stare nel silenzio e apertura a un lavoro trasformativo.',
+
+  // Social proof first dose - DA COMPILARE
+  micro_quotes: [],
+
+  // Testimonial - DA COMPILARE
+  testimonials_list: [],
+
+  // Bio - DA COMPILARE per "result in advance" e journey
+  bio_name: 'Francesca Greco',
+  bio_photo_url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=85',
+  bio_photo_credit: 'FG',
+  bio_opening_result: '',
+  bio_journey: '',
+  bio_why_vb: '',
+
+  // Pricing
+  pricing_main_amount: 410,
+  pricing_main_label: 'a persona, tutto compreso (camera quadrupla, 2 notti)',
+  pricing_what_includes: '2 notti in pensione completa + tutte le pratiche del programma + materiali + cucina vegetale dagli orti.',
+  pricing_rooms: [
+    { name: 'Camera quadrupla', desc: '2 notti pensione completa, condivisa con altre 3 partecipanti', price: 410, isDefault: true },
+    { name: 'Camera doppia', desc: '2 notti pensione completa, condivisa con un\'altra partecipante', price: 460, isDefault: false },
+    { name: 'Camera singola', desc: '2 notti pensione completa, in privato', price: 590, isDefault: false }
+  ],
+  pricing_conscious_enabled: 'yes',
+  pricing_conscious_intro: 'A Valle Benedetta abbiamo scelto un modello di partecipazione consapevole. Il prezzo del programma è una scelta, non un\'imposizione. Ti invitiamo a scegliere la fascia più adeguata alle tue risorse del momento.',
+  pricing_conscious_tiers: [
+    { name: 'Sostenuto', price: 180, desc: 'Per chi ha bisogno di un sostegno economico in questo momento.' },
+    { name: 'Sostenibile', price: 230, desc: 'Copre i costi reali del ritiro. La fascia preselezionata.' },
+    { name: 'Sostenitore', price: 280, desc: 'Per chi può contribuire anche per altre persone.' }
+  ],
+
+  // Included
+  included_list: [
+    'Tutte le pratiche e i rituali del programma',
+    '2 notti in pensione completa a Villa Sambuca',
+    'Cucina vegetale dagli orti di Valle Benedetta',
+    'Materiali per le pratiche',
+    'Tempo di integrazione personale guidato'
+  ],
+  not_included_list: [
+    'Viaggio per raggiungere Valle Benedetta',
+    'Trasferimenti dall\'aeroporto/stazione',
+    'Eventuali trattamenti individuali extra'
+  ],
+
+  // Scarcity - DA COMPILARE
+  total_spots: '',
+  available_spots: '',
+
+  // FAQ
+  faq_list: [
+    { q: 'Devo avere esperienza precedente per partecipare?', a: 'No. Il ritiro è aperto a chi sente il richiamo del lavoro, non a chi ha già un percorso strutturato. Tutto ciò che serve è disponibilità a stare nel silenzio e nel sentire.' },
+    { q: 'Posso venire da sola/o?', a: 'Sì, e la maggior parte delle persone arriva sola. Il gruppo si forma naturalmente nei primi momenti.' },
+    { q: 'Cosa devo portare con me?', a: 'Abbigliamento comodo per le pratiche, scarpe da camminata per il bosco, qualcosa di caldo per le sere e un quaderno se ti aiuta scrivere. Riceverai una lista completa dopo la prenotazione.' },
+    { q: 'Come arrivo a Valle Benedetta?', a: 'Siamo a Livorno, raggiungibili in auto, treno (stazione di Livorno + transfer) o aereo (Pisa). I dettagli logistici arrivano via email dopo la prenotazione.' },
+    { q: 'E se durante il ritiro mi sento sopraffatta?', a: 'È normale. Francesca e il team sono presenti per accoglierti. Nessuno è solo nel proprio processo.' }
+  ],
+
+  // Cancellation - DA COMPILARE
+  cancellation_text: '',
+
+  // P.S. - DA COMPILARE
+  ps_text: '',
+  final_cta_image_url: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=1920&q=85'
+};
+
+/* Inizializzo lo stato con i dati seed */
+Object.assign(STATE.data, SEED_DATA);
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
+  });
+  children.forEach(c => {
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else if (c) e.appendChild(c);
+  });
+  return e;
+}
+function escape(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   STATO COMPLETAMENTO per ogni sezione
+   ============================================================ */
+function getSectionStatus(section) {
+  const required = section.fields.filter(f => f.required);
+  if (required.length === 0) {
+    const filled = section.fields.some(f => isFieldFilled(f));
+    return filled ? 'filled' : 'empty';
+  }
+  const filledRequired = required.filter(f => isFieldFilled(f)).length;
+  if (filledRequired === 0) return 'empty';
+  if (filledRequired === required.length) return 'filled';
+  return 'partial';
+}
+function isFieldFilled(field) {
+  const v = STATE.data[field.id];
+  if (v === undefined || v === null || v === '') return false;
+  if (Array.isArray(v) && v.length === 0) return false;
+  return true;
+}
+function getOverallProgress() {
+  const all = BRIEF_SCHEMA.flatMap(g => g.sections);
+  const total = all.length;
+  const done = all.filter(s => getSectionStatus(s) === 'filled').length;
+  const partial = all.filter(s => getSectionStatus(s) === 'partial').length;
+  return Math.round(((done + partial * 0.5) / total) * 100);
+}
+
+/* ============================================================
+   RENDERING SIDEBAR
+   ============================================================ */
+function renderSidebar() {
+  const sb = $('#sidebar');
+  sb.innerHTML = '';
+
+  let counter = 0;
+  BRIEF_SCHEMA.forEach(group => {
+    const section = el('div', { class: 'sidebar-section' });
+    section.appendChild(el('div', { class: 'sidebar-section-header' }, [group.group]));
+
+    group.sections.forEach(sec => {
+      counter++;
+      const status = getSectionStatus(sec);
+      const item = el('div', {
+        class: 'sidebar-item' + (STATE.activeSection === sec.id ? ' active' : ''),
+        onclick: () => { STATE.activeSection = sec.id; renderAll(); scrollToSection(sec.id); }
+      });
+      item.appendChild(el('span', { class: `sidebar-status ${status}` }));
+      item.appendChild(el('span', { class: 'sidebar-num' }, [String(counter).padStart(2,'0')]));
+      item.appendChild(el('span', {}, [sec.label]));
+      section.appendChild(item);
+    });
+
+    sb.appendChild(section);
+  });
+
+  // Blocchi brand riutilizzabili
+  const brandSection = el('div', { class: 'sidebar-section' });
+  brandSection.appendChild(el('div', { class: 'sidebar-section-header' }, ['Blocchi brand · sempre presenti']));
+
+  Object.values(BRAND_BLOCKS).forEach(b => {
+    const isOn = STATE.brandBlocks[b.id];
+    const item = el('div', {
+      class: 'sidebar-item brand-block-item',
+      style: 'cursor:default;flex-direction:column;align-items:stretch;gap:8px;padding:12px 20px;'
+    });
+
+    // Header: toggle + bottone gestione foto
+    const header = el('div', { style: 'display:flex;align-items:center;gap:8px;' });
+    const toggle = el('label', {
+      style: 'display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0;'
+    });
+    toggle.appendChild(el('input', {
+      type: 'checkbox',
+      checked: isOn ? true : false,
+      style: 'cursor:pointer;accent-color:var(--studio-accent);',
+      onchange: (e) => {
+        STATE.brandBlocks[b.id] = e.target.checked;
+        markDirtyAndAutosave();
+        renderSidebar();
+        if (STATE.view === 'landing') renderLanding();
+      }
+    }));
+    toggle.appendChild(el('span', {
+      style: `font-size:12px;color:${isOn ? 'var(--studio-text)' : 'var(--studio-text-soft)'};line-height:1.3;`
+    }, [b.label]));
+    header.appendChild(toggle);
+
+    // Indicatore numero foto
+    if (isOn) {
+      const photoCount = (b.images || []).filter(im => im.url).length;
+      const totalPhotos = (b.images || []).length;
+      header.appendChild(el('span', {
+        style: 'font-size:9px;color:var(--studio-accent);font-weight:600;letter-spacing:0.05em;text-transform:uppercase;'
+      }, [`${photoCount}/${totalPhotos} foto`]));
+    }
+    item.appendChild(header);
+
+    // Galleria mini (visibile solo se blocco attivo)
+    if (isOn) {
+      const gallery = el('div', { style: 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;' });
+      (b.images || []).forEach((img, imgIdx) => {
+        const thumb = el('div', {
+          class: 'brand-thumb',
+          style: 'aspect-ratio:1;border-radius:3px;background:var(--studio-bg);border:1px solid var(--studio-border);overflow:hidden;cursor:pointer;position:relative;transition:all 0.15s;',
+          title: `${img.placeholder || `Foto ${imgIdx + 1}`} — clicca per modificare`,
+          onclick: () => openBrandImageEditor(b.id, imgIdx),
+          onmouseenter: (e) => { e.currentTarget.style.borderColor = 'var(--studio-accent)'; e.currentTarget.style.transform = 'scale(1.05)'; },
+          onmouseleave: (e) => { e.currentTarget.style.borderColor = 'var(--studio-border)'; e.currentTarget.style.transform = 'scale(1)'; }
+        });
+        if (img.url) {
+          const i = document.createElement('img');
+          i.src = img.url;
+          i.loading = 'lazy';
+          i.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+          i.onerror = () => { thumb.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--state-empty);font-size:10px;">⚠</div>'; };
+          thumb.appendChild(i);
+        } else {
+          thumb.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--studio-text-soft);font-size:9px;text-align:center;padding:4px;line-height:1.2;">${escape(img.placeholder || '+')}</div>`;
+        }
+        gallery.appendChild(thumb);
+      });
+      item.appendChild(gallery);
+
+      // Bottone esplicito "Gestisci foto"
+      const manageBtn = el('button', {
+        style: 'background:rgba(201,168,118,0.1);border:1px solid var(--studio-accent);color:var(--studio-accent);padding:7px 12px;border-radius:3px;font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;width:100%;transition:all 0.15s;',
+        onmouseenter: (e) => { e.currentTarget.style.background = 'var(--studio-accent)'; e.currentTarget.style.color = 'var(--studio-bg)'; },
+        onmouseleave: (e) => { e.currentTarget.style.background = 'rgba(201,168,118,0.1)'; e.currentTarget.style.color = 'var(--studio-accent)'; },
+        onclick: () => openBrandImagesPanel(b.id)
+      }, ['↗ Gestisci tutte le foto']);
+      item.appendChild(manageBtn);
+    }
+
+    brandSection.appendChild(item);
+  });
+
+  // Nota informativa
+  const note = el('div', {
+    style: 'padding:10px 20px 16px;font-size:10px;color:var(--studio-text-soft);font-style:italic;line-height:1.5;'
+  }, ['I testi dei blocchi sono fissi (autoritativi del brand). Le foto si gestiscono col bottone "Gestisci tutte le foto" o cliccando le miniature.']);
+  brandSection.appendChild(note);
+
+  sb.appendChild(brandSection);
+
+  // Progress
+  const progress = el('div', { class: 'sidebar-progress' });
+  const pct = getOverallProgress();
+  progress.innerHTML = `
+    <div class="sidebar-progress-label">
+      <span>Completamento</span>
+      <span>${pct}%</span>
+    </div>
+    <div class="sidebar-progress-bar">
+      <div class="sidebar-progress-fill" style="width:${pct}%"></div>
+    </div>
+  `;
+  sb.appendChild(progress);
+}
+
+function scrollToSection(id) {
+  const target = $(`#section-${id}`);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ============================================================
+   RENDERING BRIEF VIEW
+   ============================================================ */
+function renderBrief() {
+  const v = $('#view-brief');
+  v.innerHTML = '';
+
+  BRIEF_SCHEMA.forEach(group => {
+    group.sections.forEach(sec => {
+      const status = getSectionStatus(sec);
+      const sectionEl = el('div', { class: 'brief-section', id: `section-${sec.id}` });
+
+      sectionEl.appendChild(el('div', { class: 'brief-section-meta' }, [
+        el('span', { class: 'brief-section-num' }, [group.group]),
+        el('div', { class: 'brief-section-frameworks' },
+          (sec.frameworks || []).map(f => el('span', { class: 'framework-tag ' + f }, [f]))
+        )
+      ]));
+      sectionEl.appendChild(el('h2', { class: 'brief-section-title' }, [sec.label]));
+
+      sec.fields.forEach(field => {
+        sectionEl.appendChild(renderField(field, sec));
+      });
+
+      v.appendChild(sectionEl);
+    });
+  });
+}
+
+function renderField(field, section) {
+  const wrap = el('div', { class: 'brief-field' });
+  const label = el('div', { class: 'brief-field-label' }, [
+    document.createTextNode(field.label),
+    field.required ? el('span', { class: 'brief-field-required' }, ['• Richiesto']) : null
+  ].filter(Boolean));
+  wrap.appendChild(label);
+
+  if (field.help) {
+    wrap.appendChild(el('div', { class: 'brief-field-help', html: field.help }));
+  }
+
+  let inputEl;
+
+  switch (field.type) {
+    case 'text':
+    case 'number':
+      inputEl = el('input', {
+        class: 'brief-input',
+        type: field.type === 'number' ? 'number' : 'text',
+        placeholder: field.placeholder || '',
+        value: STATE.data[field.id] !== undefined ? STATE.data[field.id] : (field.defaultValue || ''),
+        oninput: (e) => updateField(field.id, field.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)
+      });
+      wrap.appendChild(inputEl);
+      break;
+
+    case 'textarea':
+      inputEl = el('textarea', {
+        class: 'brief-textarea',
+        placeholder: field.placeholder || '',
+        oninput: (e) => updateField(field.id, e.target.value)
+      });
+      inputEl.value = STATE.data[field.id] || field.defaultValue || '';
+      wrap.appendChild(inputEl);
+      break;
+
+    case 'radio':
+      const radioGroup = el('div', { class: 'brief-radio-group' });
+      field.options.forEach(opt => {
+        const isSel = STATE.data[field.id] === opt.value;
+        const radio = el('div', {
+          class: 'brief-radio' + (isSel ? ' selected' : ''),
+          'data-value': opt.value,
+          onclick: () => {
+            STATE.data[field.id] = opt.value;
+            markDirtyAndAutosave();
+            renderSidebar();
+            // Aggiornamento in-place delle classi selected (no re-render)
+            radioGroup.querySelectorAll('.brief-radio').forEach(r => {
+              r.classList.toggle('selected', r.getAttribute('data-value') === opt.value);
+            });
+          }
+        });
+        radio.appendChild(el('div', { class: 'brief-radio-dot' }));
+        const content = el('div', { class: 'brief-radio-content' });
+        content.appendChild(el('div', { class: 'brief-radio-label' }, [opt.label]));
+        if (opt.desc) content.appendChild(el('div', { class: 'brief-radio-desc' }, [opt.desc]));
+        radio.appendChild(content);
+        radioGroup.appendChild(radio);
+      });
+      wrap.appendChild(radioGroup);
+      break;
+
+    case 'list':
+      wrap.appendChild(renderListField(field));
+      break;
+
+    case 'schedule':
+      wrap.appendChild(renderScheduleField(field));
+      break;
+
+    case 'micro_quotes':
+      wrap.appendChild(renderMicroQuotesField(field));
+      break;
+
+    case 'testimonials':
+      wrap.appendChild(renderTestimonialsField(field));
+      break;
+
+    case 'rooms':
+      wrap.appendChild(renderRoomsField(field));
+      break;
+
+    case 'conscious_tiers':
+      wrap.appendChild(renderConsciousTiersField(field));
+      break;
+
+    case 'faq':
+      wrap.appendChild(renderFaqField(field));
+      break;
+
+    case 'image_url':
+      wrap.appendChild(renderImageUrlField(field));
+      break;
+  }
+
+  // Validazione speciale per qualifying statement
+  if (section.id === 'qualifying' && field.id === 'qualifying_x') {
+    const allFilled = ['qualifying_x','qualifying_y','qualifying_z','qualifying_w'].every(k => STATE.data[k]);
+    if (allFilled) {
+      const preview = el('div', { class: 'brief-validation ok' }, [
+        document.createTextNode(`Anteprima: "Se sei ${STATE.data.qualifying_x} che è pronta a ${STATE.data.qualifying_y}, unisciti a noi per ${STATE.data.qualifying_z} dove porterai a casa ${STATE.data.qualifying_w}."`)
+      ]);
+      wrap.appendChild(preview);
+    }
+  }
+
+  return wrap;
+}
+
+function updateField(id, val) {
+  STATE.data[id] = val;
+  renderSidebar();
+  markDirtyAndAutosave();
+  // Re-render solo il campo corrente per evitare flicker (versione semplice: re-render tutto)
+  // ottimizzazione futura: scoped re-render
+}
+
+// Helper unico per modifiche di campi array/object — assicura che autosave si attivi
+function setData(id, val) {
+  STATE.data[id] = val;
+  markDirtyAndAutosave();
+}
+
+/* ====== Field types complessi ====== */
+function renderListField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((item, idx) => {
+    const row = el('div', { class: 'brief-list-row' });
+    row.appendChild(el('input', {
+      class: 'brief-input',
+      type: 'text',
+      value: item,
+      placeholder: `${idx + 1}.`,
+      oninput: (e) => {
+        const arr = [...(STATE.data[field.id] || [])];
+        arr[idx] = e.target.value;
+        setData(field.id, arr);
+        renderSidebar();
+      }
+    }));
+    row.appendChild(el('button', {
+      class: 'brief-list-remove',
+      onclick: () => {
+        const arr = [...(STATE.data[field.id] || [])];
+        arr.splice(idx, 1);
+        setData(field.id, arr);
+        renderBrief();
+        renderSidebar();
+      }
+    }, ['×']));
+    wrap.appendChild(row);
+  });
+
+  wrap.appendChild(el('button', {
+    class: 'brief-list-add',
+    onclick: () => {
+      const arr = [...(STATE.data[field.id] || [])];
+      arr.push('');
+      setData(field.id, arr);
+      renderBrief();
+      renderSidebar();
+    }
+  }, ['+ Aggiungi']));
+
+  return wrap;
+}
+
+function renderScheduleField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((block, idx) => {
+    const row = el('div', { style: 'display:grid;grid-template-columns:80px 1fr 60px;gap:8px;align-items:start;padding:8px;background:var(--studio-bg);border-radius:4px;' });
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: block.time || '', placeholder: '07:00',
+      oninput: (e) => { items[idx].time = e.target.value; setData(field.id, items); }
+    }));
+    const innerCol = el('div', { style: 'display:flex;flex-direction:column;gap:4px;' });
+    innerCol.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: block.title || '', placeholder: 'Titolo',
+      oninput: (e) => { items[idx].title = e.target.value; setData(field.id, items); }
+    }));
+    innerCol.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: block.desc || '', placeholder: 'Descrizione breve',
+      oninput: (e) => { items[idx].desc = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(innerCol);
+    row.appendChild(el('button', {
+      class: 'brief-list-remove',
+      onclick: () => {
+        items.splice(idx, 1);
+        setData(field.id, items);
+        renderBrief(); renderSidebar();
+      }
+    }, ['×']));
+    wrap.appendChild(row);
+  });
+
+  wrap.appendChild(el('button', {
+    class: 'brief-list-add',
+    onclick: () => {
+      const arr = [...(STATE.data[field.id] || [])];
+      arr.push({ time: '', title: '', desc: '' });
+      setData(field.id, arr);
+      renderBrief(); renderSidebar();
+    }
+  }, ['+ Aggiungi blocco']));
+
+  return wrap;
+}
+
+function renderMicroQuotesField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((q, idx) => {
+    const row = el('div', { style: 'display:grid;grid-template-columns:1fr 1fr 60px;gap:8px;padding:8px;background:var(--studio-bg);border-radius:4px;' });
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: q.text || '', placeholder: 'Frase tra virgolette',
+      oninput: (e) => { items[idx].text = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: q.author || '', placeholder: 'Nome, Città',
+      oninput: (e) => { items[idx].author = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('button', {
+      class: 'brief-list-remove',
+      onclick: () => {
+        items.splice(idx, 1);
+        setData(field.id, items);
+        renderBrief(); renderSidebar();
+      }
+    }, ['×']));
+    wrap.appendChild(row);
+  });
+
+  if (items.length < 2) {
+    wrap.appendChild(el('button', {
+      class: 'brief-list-add',
+      onclick: () => {
+        const arr = [...(STATE.data[field.id] || [])];
+        arr.push({ text: '', author: '' });
+        setData(field.id, arr);
+        renderBrief(); renderSidebar();
+      }
+    }, ['+ Aggiungi micro-quote']));
+  }
+
+  return wrap;
+}
+
+function renderTestimonialsField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((t, idx) => {
+    const row = el('div', { style: 'padding:14px;background:var(--studio-bg);border-radius:4px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--studio-border);' });
+    const labelRow = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;' });
+    labelRow.appendChild(el('span', { style: 'font-size:11px;color:var(--studio-text-soft);text-transform:uppercase;letter-spacing:0.1em;' }, [`Testimonial ${idx + 1}`]));
+    labelRow.appendChild(el('button', {
+      class: 'brief-list-remove',
+      onclick: () => {
+        items.splice(idx, 1);
+        setData(field.id, items);
+        renderBrief(); renderSidebar();
+      }
+    }, ['×']));
+    row.appendChild(labelRow);
+
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.name || '', placeholder: 'Nome e cognome',
+      oninput: (e) => { items[idx].name = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.city || '', placeholder: 'Città',
+      oninput: (e) => { items[idx].city = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.initials || '', placeholder: 'Iniziali per avatar (es. MR) — fallback se foto vuota',
+      oninput: (e) => { items[idx].initials = e.target.value; setData(field.id, items); }
+    }));
+    // Foto testimonial
+    const photoRow = el('div', { style: 'display:flex;gap:6px;align-items:center;' });
+    const photoInput = el('input', {
+      class: 'brief-input',
+      type: 'text',
+      value: t.image_url || '',
+      placeholder: 'URL foto (opzionale, formato quadrato)',
+      style: 'flex:1;',
+      oninput: (e) => {
+        items[idx].image_url = e.target.value;
+        setData(field.id, items);
+        // aggiorno preview
+        const previewBox = photoRow.querySelector('.tphoto-preview');
+        if (previewBox) updateImagePreview(previewBox, e.target.value, 40);
+      }
+    });
+    photoRow.appendChild(photoInput);
+    const previewBox = el('div', { class: 'tphoto-preview' });
+    updateImagePreview(previewBox, t.image_url || '', 40);
+    photoRow.appendChild(previewBox);
+    row.appendChild(photoRow);
+    row.appendChild(el('textarea', {
+      class: 'brief-textarea', placeholder: 'Citazione principale (1-3 righe)',
+      style: 'min-height:60px;',
+      oninput: (e) => { items[idx].quote = e.target.value; setData(field.id, items); }
+    }, [t.quote || '']));
+
+    const beforeAfter = el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;' });
+    beforeAfter.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.before || '', placeholder: 'PRIMA: cosa cercavi',
+      oninput: (e) => { items[idx].before = e.target.value; setData(field.id, items); }
+    }));
+    beforeAfter.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.after || '', placeholder: 'DOPO: cosa porti a casa',
+      oninput: (e) => { items[idx].after = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(beforeAfter);
+
+    wrap.appendChild(row);
+  });
+
+  wrap.appendChild(el('button', {
+    class: 'brief-list-add',
+    onclick: () => {
+      const arr = [...(STATE.data[field.id] || [])];
+      arr.push({ name: '', city: '', initials: '', quote: '', before: '', after: '' });
+      setData(field.id, arr);
+      renderBrief(); renderSidebar();
+    }
+  }, ['+ Aggiungi testimonial']));
+
+  return wrap;
+}
+
+function renderRoomsField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((r, idx) => {
+    const row = el('div', { style: 'display:grid;grid-template-columns:1fr 1fr 80px 80px 60px;gap:8px;padding:8px;background:var(--studio-bg);border-radius:4px;align-items:center;' });
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: r.name || '', placeholder: 'Nome camera',
+      oninput: (e) => { items[idx].name = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: r.desc || '', placeholder: 'Descrizione breve',
+      oninput: (e) => { items[idx].desc = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'number', value: r.price || '', placeholder: 'Prezzo €',
+      oninput: (e) => { items[idx].price = Number(e.target.value); setData(field.id, items); }
+    }));
+    const defLabel = el('label', { style: 'font-size:11px;color:var(--studio-text-soft);display:flex;align-items:center;gap:4px;cursor:pointer;' });
+    defLabel.appendChild(el('input', {
+      type: 'checkbox', checked: r.isDefault ? true : false,
+      onchange: (e) => {
+        items.forEach((it, i) => it.isDefault = (i === idx) && e.target.checked);
+        setData(field.id, items);
+        renderBrief();
+      }
+    }));
+    defLabel.appendChild(document.createTextNode('Default'));
+    row.appendChild(defLabel);
+    row.appendChild(el('button', {
+      class: 'brief-list-remove',
+      onclick: () => {
+        items.splice(idx, 1);
+        setData(field.id, items);
+        renderBrief(); renderSidebar();
+      }
+    }, ['×']));
+    wrap.appendChild(row);
+  });
+
+  wrap.appendChild(el('button', {
+    class: 'brief-list-add',
+    onclick: () => {
+      const arr = [...(STATE.data[field.id] || [])];
+      arr.push({ name: '', desc: '', price: 0, isDefault: false });
+      setData(field.id, arr);
+      renderBrief(); renderSidebar();
+    }
+  }, ['+ Aggiungi tipologia camera']));
+
+  return wrap;
+}
+
+function renderConsciousTiersField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((t, idx) => {
+    const row = el('div', { style: 'display:grid;grid-template-columns:1fr 80px 2fr 60px;gap:8px;padding:8px;background:var(--studio-bg);border-radius:4px;' });
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.name || '', placeholder: 'Nome fascia',
+      oninput: (e) => { items[idx].name = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'number', value: t.price || '', placeholder: '€',
+      oninput: (e) => { items[idx].price = Number(e.target.value); setData(field.id, items); }
+    }));
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: t.desc || '', placeholder: 'Descrizione',
+      oninput: (e) => { items[idx].desc = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('button', {
+      class: 'brief-list-remove',
+      onclick: () => {
+        items.splice(idx, 1);
+        setData(field.id, items);
+        renderBrief(); renderSidebar();
+      }
+    }, ['×']));
+    wrap.appendChild(row);
+  });
+
+  if (items.length < 4) {
+    wrap.appendChild(el('button', {
+      class: 'brief-list-add',
+      onclick: () => {
+        const arr = [...(STATE.data[field.id] || [])];
+        arr.push({ name: '', price: 0, desc: '' });
+        setData(field.id, arr);
+        renderBrief(); renderSidebar();
+      }
+    }, ['+ Aggiungi fascia']));
+  }
+
+  return wrap;
+}
+
+function renderFaqField(field) {
+  const wrap = el('div', { class: 'brief-list-input' });
+  const items = STATE.data[field.id] || [];
+
+  items.forEach((f, idx) => {
+    const row = el('div', { style: 'padding:10px;background:var(--studio-bg);border-radius:4px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--studio-border);' });
+    row.appendChild(el('input', {
+      class: 'brief-input', type: 'text', value: f.q || '', placeholder: 'Domanda',
+      oninput: (e) => { items[idx].q = e.target.value; setData(field.id, items); }
+    }));
+    row.appendChild(el('textarea', {
+      class: 'brief-textarea', placeholder: 'Risposta breve', style: 'min-height:50px;',
+      oninput: (e) => { items[idx].a = e.target.value; setData(field.id, items); }
+    }, [f.a || '']));
+    row.appendChild(el('button', {
+      class: 'brief-list-remove',
+      style: 'align-self:flex-end;',
+      onclick: () => {
+        items.splice(idx, 1);
+        setData(field.id, items);
+        renderBrief(); renderSidebar();
+      }
+    }, ['Rimuovi domanda']));
+    wrap.appendChild(row);
+  });
+
+  wrap.appendChild(el('button', {
+    class: 'brief-list-add',
+    onclick: () => {
+      const arr = [...(STATE.data[field.id] || [])];
+      arr.push({ q: '', a: '' });
+      setData(field.id, arr);
+      renderBrief(); renderSidebar();
+    }
+  }, ['+ Aggiungi FAQ']));
+
+  return wrap;
+}
+
+function openBrandImagesPanel(blockId) {
+  const block = BRAND_BLOCKS[blockId];
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay open';
+  overlay.style.zIndex = '300';
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.style.maxWidth = '720px';
+  modal.style.maxHeight = '92vh';
+
+  // Snapshot delle immagini attuali (per cancel)
+  const snapshot = block.images.map(img => ({ ...img }));
+
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">${escape(block.label)}</div>
+        <div style="font-size:12px;color:var(--studio-text-soft);margin-top:4px;">Gestisci tutte le foto del blocco. Le modifiche si applicano in tempo reale alla landing.</div>
+      </div>
+      <button class="topbar-action" id="bp-close" style="background:transparent;border:1px solid var(--studio-border);color:var(--studio-text);">Chiudi</button>
+    </div>
+    <div class="modal-body" id="bp-body" style="padding:20px;"></div>
+    <div class="modal-footer">
+      <div style="font-size:11px;color:var(--studio-text-soft);flex:1;">Suggerimento: usa URL Cloudinary, vallebenedetta.org o Imgur. I link "condividi" di Drive non funzionano.</div>
+      <button class="topbar-action" id="bp-cancel" style="background:transparent;border:1px solid var(--studio-border);color:var(--studio-text);">Annulla</button>
+      <button class="topbar-action" id="bp-save">Salva tutte</button>
+    </div>
+  `;
+
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+
+  const body = modal.querySelector('#bp-body');
+
+  function renderRows() {
+    body.innerHTML = '';
+    block.images.forEach((img, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;background:var(--studio-bg);border:1px solid var(--studio-border);border-radius:4px;margin-bottom:10px;';
+
+      // Preview
+      const previewBox = document.createElement('div');
+      previewBox.style.cssText = 'aspect-ratio:1;background:var(--studio-panel);border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;';
+      const drawPreview = (url) => {
+        previewBox.innerHTML = '';
+        if (!url) {
+          previewBox.innerHTML = `<div style="text-align:center;font-size:10px;color:var(--studio-text-soft);padding:8px;line-height:1.3;">${escape(img.placeholder || 'Nessuna foto')}</div>`;
+          return;
+        }
+        const i = document.createElement('img');
+        i.src = url; i.loading = 'lazy';
+        i.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        i.onerror = () => previewBox.innerHTML = '<span style="color:var(--state-empty);font-size:11px;">⚠ errore</span>';
+        previewBox.appendChild(i);
+      };
+      drawPreview(img.url || '');
+      row.appendChild(previewBox);
+
+      // Fields
+      const fields = document.createElement('div');
+      fields.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+
+      const placeholderLabel = document.createElement('div');
+      placeholderLabel.style.cssText = 'font-size:10px;color:var(--studio-accent);font-weight:600;letter-spacing:0.1em;text-transform:uppercase;';
+      placeholderLabel.textContent = `Foto ${idx + 1} · ${img.placeholder || ''}`;
+      fields.appendChild(placeholderLabel);
+
+      // URL
+      const urlInput = document.createElement('input');
+      urlInput.type = 'text';
+      urlInput.className = 'brief-input';
+      urlInput.placeholder = 'https://res.cloudinary.com/... oppure https://vallebenedetta.org/...';
+      urlInput.value = img.url || '';
+      urlInput.oninput = (e) => {
+        block.images[idx].url = e.target.value;
+        markDirtyAndAutosave();
+        drawPreview(e.target.value);
+        const valResult = validateImageUrl(e.target.value);
+        if (valResult.ok) {
+          valBox.style.display = 'none';
+        } else {
+          valBox.style.display = 'block';
+          valBox.textContent = valResult.msg;
+        }
+        updateCloudinaryBadge(cloudinaryBadge, e.target.value, idx <= 1 ? 'brand_main' : 'brand_thumb');
+      };
+      fields.appendChild(urlInput);
+
+      // Cloudinary badge
+      const cloudinaryBadge = document.createElement('div');
+      updateCloudinaryBadge(cloudinaryBadge, img.url || '', idx <= 1 ? 'brand_main' : 'brand_thumb');
+      fields.appendChild(cloudinaryBadge);
+
+      // Validazione
+      const valBox = document.createElement('div');
+      valBox.style.cssText = 'display:none;font-size:11px;color:var(--state-warning);background:rgba(200,163,71,0.08);padding:6px 10px;border-radius:3px;border-left:2px solid var(--state-warning);line-height:1.4;';
+      const initialVal = validateImageUrl(img.url || '');
+      if (!initialVal.ok) {
+        valBox.style.display = 'block';
+        valBox.textContent = initialVal.msg;
+      }
+      fields.appendChild(valBox);
+
+      // Caption
+      const captionInput = document.createElement('input');
+      captionInput.type = 'text';
+      captionInput.className = 'brief-input';
+      captionInput.placeholder = 'Didascalia / alt text';
+      captionInput.value = img.caption || '';
+      captionInput.oninput = (e) => { block.images[idx].caption = e.target.value; markDirtyAndAutosave(); };
+      fields.appendChild(captionInput);
+
+      // Action buttons
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:6px;';
+      const clearBtn = document.createElement('button');
+      clearBtn.className = 'brief-list-add';
+      clearBtn.style.cssText = 'margin:0;font-size:10px;padding:4px 8px;';
+      clearBtn.textContent = 'Svuota';
+      clearBtn.onclick = (e) => {
+        e.preventDefault();
+        block.images[idx].url = '';
+        markDirtyAndAutosave();
+        renderRows();
+      };
+      actions.appendChild(clearBtn);
+      fields.appendChild(actions);
+
+      row.appendChild(fields);
+      body.appendChild(row);
+    });
+  }
+  renderRows();
+
+  function close(restore) {
+    if (restore) {
+      // Ripristina lo snapshot
+      block.images = snapshot.map(img => ({ ...img }));
+    }
+    overlay.remove();
+    renderSidebar();
+    if (STATE.view === 'landing') renderLanding();
+  }
+
+  modal.querySelector('#bp-close').onclick = () => close(true);
+  modal.querySelector('#bp-cancel').onclick = () => close(true);
+  modal.querySelector('#bp-save').onclick = () => {
+    close(false);
+    toast(`${block.label} aggiornato`);
+  };
+  // ESC per chiudere
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(true); });
+}
+
+
+function openBrandImageEditor(blockId, imgIdx) {
+  const block = BRAND_BLOCKS[blockId];
+  const img = block.images[imgIdx];
+
+  // Costruisco un mini-modal inline
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay open';
+  overlay.style.zIndex = '300';
+
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.style.maxWidth = '520px';
+
+  modal.innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">${escape(block.label)} · Foto ${imgIdx + 1}</div>
+      <button class="topbar-action" id="brand-img-close" style="background:transparent;border:1px solid var(--studio-border);color:var(--studio-text);">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px;font-size:12px;color:var(--studio-text-soft);">
+        ${escape(img.placeholder || 'Foto del blocco brand')}
+      </div>
+      <div id="brand-img-preview" style="aspect-ratio:16/10;background:var(--studio-bg);border:1px solid var(--studio-border);border-radius:4px;overflow:hidden;margin-bottom:14px;display:flex;align-items:center;justify-content:center;"></div>
+
+      <label style="display:block;font-size:11px;color:var(--studio-text-soft);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">URL immagine</label>
+      <input id="brand-img-url" type="text" class="brief-input" placeholder="https://res.cloudinary.com/..." value="${escape(img.url || '')}">
+
+      <label style="display:block;font-size:11px;color:var(--studio-text-soft);text-transform:uppercase;letter-spacing:0.1em;margin:14px 0 6px;">Didascalia (alt text)</label>
+      <input id="brand-img-caption" type="text" class="brief-input" placeholder="Descrizione breve" value="${escape(img.caption || '')}">
+
+      <div id="brand-img-validation" style="display:none;margin-top:10px;font-size:11px;color:var(--state-warning);background:rgba(200,163,71,0.08);padding:8px 10px;border-radius:3px;border-left:2px solid var(--state-warning);line-height:1.4;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="topbar-action" id="brand-img-cancel" style="background:transparent;border:1px solid var(--studio-border);color:var(--studio-text);">Annulla</button>
+      <button class="topbar-action" id="brand-img-save">Salva</button>
+    </div>
+  `;
+
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+
+  const previewEl = modal.querySelector('#brand-img-preview');
+  const urlInput = modal.querySelector('#brand-img-url');
+  const captionInput = modal.querySelector('#brand-img-caption');
+  const valBox = modal.querySelector('#brand-img-validation');
+
+  function syncPreview() {
+    const url = urlInput.value;
+    previewEl.innerHTML = '';
+    const valResult = validateImageUrl(url);
+    if (!valResult.ok) {
+      valBox.style.display = 'block';
+      valBox.textContent = valResult.msg;
+    } else {
+      valBox.style.display = 'none';
+    }
+    if (!url) {
+      previewEl.innerHTML = `<span style="color:var(--studio-text-soft);font-size:13px;">${escape(img.placeholder || 'Nessuna immagine')}</span>`;
+      return;
+    }
+    const i = document.createElement('img');
+    i.src = url;
+    i.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+    i.onerror = () => previewEl.innerHTML = '<span style="color:var(--state-empty);font-size:13px;">Impossibile caricare l\'immagine</span>';
+    previewEl.appendChild(i);
+  }
+  syncPreview();
+  urlInput.addEventListener('input', syncPreview);
+
+  function close() { overlay.remove(); }
+
+  modal.querySelector('#brand-img-close').onclick = close;
+  modal.querySelector('#brand-img-cancel').onclick = close;
+  modal.querySelector('#brand-img-save').onclick = () => {
+    block.images[imgIdx].url = urlInput.value;
+    block.images[imgIdx].caption = captionInput.value;
+    markDirtyAndAutosave();
+    close();
+    renderSidebar();
+    if (STATE.view === 'landing') renderLanding();
+    toast('Foto aggiornata');
+  };
+}
+
+
+
+// Validazione: rileva Google Drive sharing links e suggerisce alternative
+/* ===== CLOUDINARY auto-optimization ===== */
+
+// Rileva se è un URL Cloudinary
+function isCloudinaryUrl(url) {
+  if (!url) return false;
+  return /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url);
+}
+
+// Estrae i parametri di trasformazione esistenti (se ci sono già)
+function getCloudinaryTransforms(url) {
+  if (!isCloudinaryUrl(url)) return null;
+  // Pattern: /upload/[trasformazioni/]versione_o_path
+  // Le trasformazioni sono il segmento subito dopo /upload/, identificate da virgole o lettere_param
+  const match = url.match(/\/upload\/([^/]+)\//);
+  if (!match) return { hasTransforms: false, segment: '' };
+  const segment = match[1];
+  // Se contiene v[numeri] (versione) senza altro, non sono trasformazioni
+  if (/^v\d+$/.test(segment)) return { hasTransforms: false, segment: segment };
+  // Se contiene parametri di trasformazione (lettera_valore)
+  if (/[a-z]_[a-z0-9]/.test(segment)) return { hasTransforms: true, segment: segment };
+  return { hasTransforms: false, segment: segment };
+}
+
+// Applica trasformazioni di ottimizzazione a un URL Cloudinary
+function optimizeCloudinaryUrl(url, targetWidth) {
+  if (!isCloudinaryUrl(url)) return url;
+  const params = `w_${targetWidth},q_auto,f_auto,c_limit`;
+  const transforms = getCloudinaryTransforms(url);
+
+  if (!transforms) return url;
+
+  if (transforms.hasTransforms) {
+    // Se ha già trasformazioni, le sostituisco con le mie (più semplice e prevedibile)
+    return url.replace(/\/upload\/[^/]+\//, `/upload/${params}/`);
+  } else {
+    // Inserisco i parametri prima della versione/path
+    return url.replace('/upload/', `/upload/${params}/`);
+  }
+}
+
+// Mappa per quale "ruolo" corrispondono le dimensioni
+const CLOUDINARY_WIDTHS = {
+  'hero_image_url': 1920,
+  'final_cta_image_url': 1920,
+  'schedule_image_url': 1200,
+  'bio_photo_url': 800,
+  'testimonial': 600,
+  'brand_main': 1200,    // foto principale di un blocco brand
+  'brand_thumb': 800,    // foto secondarie blocchi brand
+  'preview': 300         // thumbnail nei form
+};
+
+// Restituisce un'info display sull'URL: tipo + dimensione applicata
+function describeCloudinaryUrl(url, role) {
+  if (!isCloudinaryUrl(url)) return null;
+  const width = CLOUDINARY_WIDTHS[role] || 1200;
+  const optimized = optimizeCloudinaryUrl(url, width);
+  return {
+    isCloudinary: true,
+    width: width,
+    optimizedUrl: optimized,
+    wasAlreadyOptimized: getCloudinaryTransforms(url)?.hasTransforms || false
+  };
+}
+
+// Helper rapido per ottimizzare URL nei generatori della landing
+function optz(url, role) {
+  if (!url) return url;
+  if (!isCloudinaryUrl(url)) return url;
+  const width = CLOUDINARY_WIDTHS[role] || 1200;
+  return optimizeCloudinaryUrl(url, width);
+}
+
+function validateImageUrl(url) {
+  if (!url) return { ok: true, msg: '' };
+  if (!/^https?:\/\//.test(url)) return { ok: false, msg: 'L\'URL deve iniziare con http:// o https://' };
+
+  // Drive sharing link non incorporabile
+  if (url.match(/drive\.google\.com\/file\/d\//)) {
+    return { ok: false, msg: 'Questo è un link "condividi" di Drive, non funziona come immagine. Usa: https://drive.google.com/uc?export=view&id=ID_FILE (sostituisci ID_FILE con l\'ID del file).' };
+  }
+
+  if (url.match(/docs\.google\.com\//)) {
+    return { ok: false, msg: 'I link Google Docs non possono essere usati come immagini. Esporta il file su Drive o caricalo su Cloudinary/Imgur.' };
+  }
+
+  return { ok: true, msg: '' };
+}
+
+function updateImagePreview(box, url, size = 60) {
+  box.innerHTML = '';
+  box.style.cssText = `width:${size}px;height:${size}px;flex-shrink:0;border-radius:4px;background:var(--studio-bg);border:1px solid var(--studio-border);overflow:hidden;display:flex;align-items:center;justify-content:center;`;
+  if (!url) {
+    box.innerHTML = `<span style="font-size:18px;color:var(--studio-text-soft);">−</span>`;
+    return;
+  }
+  const img = document.createElement('img');
+  img.src = url;
+  img.loading = 'lazy';
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+  img.onerror = () => {
+    box.innerHTML = '<span style="font-size:14px;color:var(--state-empty);">⚠</span>';
+  };
+  box.appendChild(img);
+}
+
+function renderImageUrlField(field) {
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:8px;' });
+  const currentUrl = STATE.data[field.id] || '';
+
+  const row = el('div', { style: 'display:flex;gap:10px;align-items:flex-start;' });
+
+  // Preview box
+  const previewBox = el('div', { class: 'image-preview' });
+  updateImagePreview(previewBox, currentUrl, 80);
+  row.appendChild(previewBox);
+
+  // Input + validazione
+  const inputCol = el('div', { style: 'flex:1;display:flex;flex-direction:column;gap:6px;' });
+  const input = el('input', {
+    class: 'brief-input',
+    type: 'text',
+    placeholder: 'https://res.cloudinary.com/... (auto-ottimizzato)',
+    value: currentUrl,
+    oninput: (e) => {
+      STATE.data[field.id] = e.target.value;
+      markDirtyAndAutosave();
+      updateImagePreview(previewBox, e.target.value, 80);
+      const valResult = validateImageUrl(e.target.value);
+      const valBox = inputCol.querySelector('.url-validation');
+      if (valResult.ok) {
+        valBox.style.display = 'none';
+      } else {
+        valBox.style.display = 'block';
+        valBox.textContent = valResult.msg;
+      }
+      // Aggiorno badge Cloudinary
+      updateCloudinaryBadge(cloudinaryBadge, e.target.value, field.id);
+    }
+  });
+  inputCol.appendChild(input);
+
+  // Badge Cloudinary
+  const cloudinaryBadge = el('div', { class: 'cloudinary-badge' });
+  updateCloudinaryBadge(cloudinaryBadge, currentUrl, field.id);
+  inputCol.appendChild(cloudinaryBadge);
+
+  // Validation message
+  const valBox = el('div', {
+    class: 'url-validation',
+    style: 'display:none;font-size:11px;color:var(--state-warning);background:rgba(200,163,71,0.08);padding:6px 10px;border-radius:3px;border-left:2px solid var(--state-warning);line-height:1.4;'
+  });
+  const initialVal = validateImageUrl(currentUrl);
+  if (!initialVal.ok) {
+    valBox.style.display = 'block';
+    valBox.textContent = initialVal.msg;
+  }
+  inputCol.appendChild(valBox);
+
+  // Bottoni rapidi
+  const actions = el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;' });
+
+  const clearBtn = el('button', {
+    class: 'brief-list-add',
+    style: 'margin:0;font-size:10px;padding:4px 8px;',
+    onclick: () => {
+      STATE.data[field.id] = '';
+      markDirtyAndAutosave();
+      renderBrief();
+    }
+  }, ['Svuota']);
+  actions.appendChild(clearBtn);
+
+  inputCol.appendChild(actions);
+
+  row.appendChild(inputCol);
+  wrap.appendChild(row);
+
+  return wrap;
+}
+
+/* Aggiorna il badge informativo Cloudinary sotto un campo URL */
+function updateCloudinaryBadge(box, url, role) {
+  if (!url) {
+    box.innerHTML = '';
+    return;
+  }
+  if (!isCloudinaryUrl(url)) {
+    box.innerHTML = '';
+    return;
+  }
+  const width = CLOUDINARY_WIDTHS[role] || 1200;
+  const transforms = getCloudinaryTransforms(url);
+  const status = transforms?.hasTransforms
+    ? `<strong>✓ Cloudinary</strong> · le trasformazioni esistenti verranno sovrascritte con <code>w_${width},q_auto,f_auto</code>`
+    : `<strong>✓ Cloudinary</strong> · sarà ottimizzato automaticamente a <code>w_${width},q_auto,f_auto</code> in landing`;
+  box.style.cssText = 'font-size:11px;color:var(--state-filled);background:rgba(107,142,90,0.08);padding:6px 10px;border-radius:3px;border-left:2px solid var(--state-filled);line-height:1.5;';
+  box.innerHTML = status;
+}
+
+/* ============================================================
+   GENERAZIONE LANDING dal brief
+   ============================================================ */
+function generateLandingHTML() {
+  const d = STATE.data;
+  const ph = (txt) => `<div class="placeholder">${txt}</div>`;
+  const hasContent = (v) => v !== undefined && v !== null && v !== '' && (!Array.isArray(v) || v.length > 0);
+
+  // === HERO ===
+  const heroBg = d.hero_image_url ?
+    `background-image: linear-gradient(rgba(74,18,18,0.55), rgba(74,18,18,0.75)), url('${escape(optz(d.hero_image_url, 'hero_image_url'))}'); background-size: cover; background-position: center;`
+    : '';
+  const hero = `
+    <section class="l-hero annot" data-annot="Hero · WeAreMarketers" style="${heroBg}">
+      <div class="l-hero-content">
+        <div class="l-hero-eyebrow">Valle Benedetta · Tuscany Retreat Center</div>
+        <h1>${escape(d.retreat_name || 'Nome del ritiro')}</h1>
+        <p class="l-hero-subtitle">${escape(d.subtitle || 'Sottotitolo del ritiro')}</p>
+        <div class="l-hero-meta">
+          <div class="l-hero-meta-item">${escape(d.dates || 'Date da definire')}</div>
+          <div class="l-hero-meta-item">${escape(d.location || 'Villa Sambuca, Valle Benedetta')}</div>
+          ${d.bio_name ? `<div class="l-hero-meta-item">con ${escape(d.bio_name)}</div>` : ''}
+        </div>
+        <a href="#prenota" class="l-cta">Prenota il tuo posto →</a>
+        <div class="l-cta-meta">tutto compreso · da €${d.pricing_main_amount || '—'}</div>
+      </div>
+    </section>
+  `;
+
+  // === PRE-FRAME HOOK ===
+  const prehook = generatePrehook();
+
+  // === QUALIFYING ===
+  const qualifying = generateQualifying();
+
+  // === IMAGINE SEQUENCE ===
+  const imagine = generateImagine();
+
+  // === SOCIAL PROOF FIRST DOSE ===
+  const socialFirst = generateSocialFirst();
+
+  // === PAIN POINTS / BENEFITS ===
+  const pain = generatePain();
+
+  // === LOCATION (BLOCCO BRAND) ===
+  const location = generateLocation();
+
+  // === ATTIVITÀ DEL RITIRO (specifico) ===
+  const activities = generateActivities();
+
+  // === CTA INTERMEDIA ===
+  const ctaMid = `
+    <section class="l-cta-band annot" data-annot="CTA mid · Brunson">
+      <div class="l-cta-band-text">${escape(d.subtitle || 'Lascia che la fiducia ti riconduca a casa.')}</div>
+      <a href="#prenota" class="l-cta">Prenota il tuo posto →</a>
+    </section>
+  `;
+
+  // === PROGRAMMA GIORNATA ===
+  const schedule = generateSchedule();
+
+  // === CUCINA (BLOCCO BRAND) ===
+  const food = generateFoodBlock();
+
+  // === RESULT IN ADVANCE ===
+  const result = generateResult();
+
+  // === TESTIMONIAL ESTESI ===
+  const testimonials = generateTestimonials();
+
+  // === BIO INSEGNANTE ===
+  const bio = generateBio();
+
+  // === COSA INCLUSO ===
+  const included = generateIncluded();
+
+  // === CAMERE (BLOCCO BRAND) — prima del pricing per giustificare il valore ===
+  const rooms = generateRoomsBlock();
+
+  // === FAQ ===
+  const faq = generateFaq();
+
+  // === PRICING ===
+  const pricing = generatePricing();
+
+  // === PARTECIPAZIONE CONSAPEVOLE ===
+  const conscious = generateConscious();
+
+  // === FINAL CTA ===
+  const finalCtaBg = d.final_cta_image_url ?
+    `background-image: linear-gradient(rgba(74,18,18,0.78), rgba(43,12,12,0.88)), url('${escape(optz(d.final_cta_image_url, 'final_cta_image_url'))}'); background-size: cover; background-position: center;`
+    : '';
+  const finalCta = `
+    <section class="l-final-cta annot" data-annot="CTA finale · Brunson" style="${finalCtaBg}">
+      <h2>Ti aspettiamo a Valle Benedetta.</h2>
+      <p class="l-final-cta-sub">${escape(d.dates || 'Date del ritiro')} · ${escape(d.location || 'Villa Sambuca')}</p>
+      <a href="#prenota" id="prenota" class="l-cta">Prenota il tuo posto →</a>
+      ${(d.total_spots || d.available_spots) ? `<div class="l-cta-meta">${
+        d.total_spots && d.available_spots
+          ? `Posti totali: ${escape(d.total_spots)} · disponibili oggi: ${escape(d.available_spots)}`
+          : d.available_spots
+            ? `${escape(d.available_spots)} posti ancora disponibili`
+            : `Posti totali: ${escape(d.total_spots)}`
+      }</div>` : ''}
+    </section>
+  `;
+
+  // === P.S. ===
+  const ps = generatePs();
+
+  // === FOOTER ===
+  const footer = `
+    <footer class="l-footer">
+      <div>Valle Benedetta · Blessed Valley Foundation · ${escape(d.location || 'Toscana')}</div>
+      <div style="margin-top:10px;">
+        <a href="#">Privacy</a> · <a href="#">Termini & Condizioni</a> · <a href="#">Cancellation Policy</a>
+      </div>
+      <div style="margin-top:14px;font-size:10px;color:rgba(245,235,220,0.4);">
+        © Blessed Valley Foundation. Tutti i diritti riservati.
+      </div>
+    </footer>
+  `;
+
+  return hero + prehook + qualifying + imagine + socialFirst + pain + location + activities + ctaMid + schedule + food + result + testimonials + bio + included + rooms + faq + pricing + conscious + finalCta + ps + footer;
+}
+
+/* ====== Generatori per sezione ====== */
+
+function generatePrehook() {
+  const d = STATE.data;
+  let txt = '';
+  if (STATE.mode === 'template') {
+    // Modalità template: deriva dal qualifying o usa pain principale
+    if (d.avatar_pains && d.avatar_pains[0]) {
+      txt = `C'è un nome per quello che senti — quando "${d.avatar_pains[0].toLowerCase()}" diventa il rumore di fondo della tua vita. E c'è una via per ricominciare a sentirti.`;
+    }
+  } else {
+    // Modalità API live: avrebbe chiamato Claude
+    txt = '[API LIVE] Hook generato dinamicamente da Claude basato su avatar e pain.';
+  }
+  if (!txt) {
+    return `<section class="l-prehook annot" data-annot="Pre-frame · Brunson"><div class="l-hero-content">${PLACEHOLDER('Pre-frame hook generato dal sistema dopo che avatar_pains è compilato.')}</div></section>`;
+  }
+  return `
+    <section class="l-prehook annot" data-annot="Pre-frame hook · Brunson">
+      <p class="l-prehook-text">${escape(txt)}</p>
+    </section>
+  `;
+}
+
+function PLACEHOLDER(txt) {
+  return `<div class="placeholder">${escape(txt)}</div>`;
+}
+
+function generateQualifying() {
+  const d = STATE.data;
+  const allFilled = ['qualifying_x','qualifying_y','qualifying_z','qualifying_w'].every(k => d[k]);
+  if (!allFilled) {
+    return `<section class="l-qualifying annot" data-annot="Qualifying · Rosenthal"><div class="l-qualifying-content">${PLACEHOLDER('Qualifying statement: completa i 4 campi [X][Y][Z][W] nel brief.')}</div></section>`;
+  }
+  const txt = `Se sei <strong>${escape(d.qualifying_x)}</strong> che è pronta a <strong>${escape(d.qualifying_y)}</strong>, unisciti a noi per ${escape(d.qualifying_z)} dove porterai a casa <strong>${escape(d.qualifying_w)}</strong>.`;
+  return `
+    <section class="l-qualifying annot" data-annot="Qualifying · Rosenthal">
+      <div class="l-qualifying-content">
+        <p>${txt}</p>
+      </div>
+    </section>
+  `;
+}
+
+function generateImagine() {
+  const d = STATE.data;
+  if (!d.imagine_scene && !d.imagine_senses) {
+    return `<section class="l-imagine annot" data-annot="Sequenza immaginativa · Rosenthal"><div class="l-imagine-inner">${PLACEHOLDER('Sequenza immaginativa: compila scena e sensi nel brief.')}</div></section>`;
+  }
+  // 3 paragrafi in seconda persona — derivati dai due input
+  const scene = d.imagine_scene || '';
+  const senses = d.imagine_senses || '';
+  return `
+    <section class="l-imagine annot" data-annot="Sequenza immaginativa · Rosenthal">
+      <div class="l-imagine-inner">
+        <p class="l-prose">Immagina questo. ${escape(scene)}</p>
+        <p class="l-prose">${escape(senses)}</p>
+        <p class="l-prose">Per la prima volta da molto tempo, non c'è niente che devi capire. Niente che devi risolvere. C'è solo il tuo respiro, e la sensazione — chiara, semplice — che sei nel posto giusto.</p>
+      </div>
+    </section>
+  `;
+}
+
+function generateSocialFirst() {
+  const d = STATE.data;
+  const quotes = d.micro_quotes || [];
+  if (quotes.length === 0) {
+    return `<section class="l-social-first annot" data-annot="Social proof · Wiebe"><div class="l-section">${PLACEHOLDER('Micro-testimonianze (1-2 quote brevi). Mancanti nel brief.')}</div></section>`;
+  }
+  const items = quotes.filter(q => q.text).map(q => {
+    const initials = (q.author || '').split(',')[0].trim().split(' ').map(s => s[0]).join('').slice(0,2).toUpperCase() || '·';
+    return `
+      <div class="l-quote-small">
+        <div class="l-quote-avatar">${escape(initials)}</div>
+        <div>
+          <div class="l-quote-small-content">"${escape(q.text)}"
+            <span class="l-quote-small-author">${escape(q.author || '')}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  return `
+    <section class="l-social-first annot" data-annot="Social proof prima dose · Wiebe">
+      <div class="l-social-first-grid">${items}</div>
+    </section>
+  `;
+}
+
+function generatePain() {
+  const d = STATE.data;
+  if (!d.avatar_pains || d.avatar_pains.length === 0) {
+    return `<section class="l-section annot" data-annot="Pain & Benefit · Rosenthal">${PLACEHOLDER('Sezione Pain/Benefit. Manca avatar_pains nel brief.')}</section>`;
+  }
+  const pains = (d.avatar_pains || []).map(p => `<li>${escape(p)}</li>`).join('');
+  const benefits = (d.avatar_desires || []).map(b => `<li>${escape(b)}</li>`).join('');
+  return `
+    <section class="l-section annot" data-annot="Pain & Benefit · Rosenthal">
+      <div class="l-eyebrow">Riconoscersi</div>
+      <h2 class="l-h2">Forse arrivi qui perché qualcosa, in te, sta chiedendo ascolto.</h2>
+      <p class="l-prose">Non si tratta solo di stress. Si tratta di un sentire più profondo che torna, anche dopo le vacanze, anche dopo i fine settimana lunghi.</p>
+      <div class="l-pain-grid">
+        <div class="l-pain-col">
+          <h4>Quello che riconosci</h4>
+          <ul class="l-pain-list">${pains}</ul>
+        </div>
+        <div class="l-pain-col">
+          <h4>Quello che desideri</h4>
+          <ul class="l-pain-list benefits">${benefits}</ul>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function generateActivities() {
+  const d = STATE.data;
+  if (!d.activities_list || d.activities_list.length === 0) {
+    return '';
+  }
+  return `
+    <section class="l-section annot" data-annot="Attività del ritiro · Brunson">
+      <div class="l-eyebrow">Le pratiche del ritiro</div>
+      <h2 class="l-h2">Quello che farai durante questi giorni.</h2>
+      <p class="l-prose">Il lavoro si svolge tra pratica corporea, silenzio e tempo di integrazione. Una struttura che ti accompagna senza forzature.</p>
+      <ul class="l-pain-list" style="margin-top:24px;">
+        ${d.activities_list.map(a => `<li>${escape(a)}</li>`).join('')}
+      </ul>
+      ${d.activity_intensity_note ? `<p class="l-prose" style="margin-top:24px;font-style:italic;color:var(--vb-ink);">${escape(d.activity_intensity_note)}</p>` : ''}
+    </section>
+  `;
+}
+
+function generateLocation() {
+  if (!STATE.brandBlocks.location) return '';
+  const b = BRAND_BLOCKS.location;
+  const imgs = (b.images || []);
+  const img = (idx) => imgs[idx] && imgs[idx].url ? imgs[idx] : null;
+
+  // Layout editoriale: spezzo i 5 paragrafi in 3 unità
+  // U1 (testo+immagine): paragrafi 0+1, immagine 0
+  // U2 (full breve, max 2 paragrafi corti): paragrafo 2 (su Villa Sambuca)
+  // U3 (immagine+testo, invertito): paragrafi 3+4, immagini 1+2 in stack o galleria piccola
+
+  return `
+    <section class="l-brand-block l-brand-location annot" data-annot="Blocco brand · Luogo">
+      <div class="l-section">
+        <div class="l-eyebrow">${escape(b.eyebrow)}</div>
+        <h2 class="l-h2">${escape(b.headline)}</h2>
+      </div>
+
+      <div class="l-editorial-row">
+        <div class="l-editorial-text">
+          <p class="l-prose"><span class="l-dropcap">${escape(b.paragraphs[0].charAt(0))}</span>${escape(b.paragraphs[0].slice(1))}</p>
+          <p class="l-prose">${escape(b.paragraphs[1] || '')}</p>
+        </div>
+        ${img(0) ? `
+          <div class="l-editorial-img">
+            <img src="${escape(optz(img(0).url, 'brand_main'))}" alt="${escape(img(0).caption || '')}" loading="lazy" />
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+      </div>
+
+      ${b.paragraphs[2] ? `
+        <div class="l-section l-section-narrow l-editorial-pause">
+          <p class="l-prose l-prose-large">${escape(b.paragraphs[2])}</p>
+        </div>
+      ` : ''}
+
+      <div class="l-editorial-row l-editorial-row-reverse">
+        ${img(1) ? `
+          <div class="l-editorial-img">
+            <img src="${escape(optz(img(1).url, 'brand_main'))}" alt="${escape(img(1).caption || '')}" loading="lazy" />
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+        <div class="l-editorial-text">
+          ${b.paragraphs[3] ? `<p class="l-prose">${escape(b.paragraphs[3])}</p>` : ''}
+          ${b.paragraphs[4] ? `<p class="l-prose">${escape(b.paragraphs[4])}</p>` : ''}
+          ${img(2) || img(3) ? `
+            <div class="l-editorial-thumbs">
+              ${img(2) ? `<div class="l-editorial-thumb"><img src="${escape(optz(img(2).url, 'brand_thumb'))}" alt="${escape(img(2).caption || '')}" loading="lazy" /></div>` : ''}
+              ${img(3) ? `<div class="l-editorial-thumb"><img src="${escape(optz(img(3).url, 'brand_thumb'))}" alt="${escape(img(3).caption || '')}" loading="lazy" /></div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function generateRoomsBlock() {
+  if (!STATE.brandBlocks.rooms) return '';
+  const b = BRAND_BLOCKS.rooms;
+  const imgs = (b.images || []);
+  const img = (idx) => imgs[idx] && imgs[idx].url ? imgs[idx] : null;
+
+  return `
+    <section class="l-brand-block l-brand-rooms annot" data-annot="Blocco brand · Camere">
+      <div class="l-section">
+        <div class="l-eyebrow">${escape(b.eyebrow)}</div>
+        <h2 class="l-h2">${escape(b.headline)}</h2>
+      </div>
+
+      <div class="l-editorial-row">
+        ${img(0) ? `
+          <div class="l-editorial-img">
+            <img src="${escape(optz(img(0).url, 'brand_main'))}" alt="${escape(img(0).caption || '')}" loading="lazy" />
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+        <div class="l-editorial-text">
+          <p class="l-prose">${escape(b.paragraphs[0] || '')}</p>
+          <p class="l-prose">${escape(b.paragraphs[1] || '')}</p>
+        </div>
+      </div>
+
+      ${b.paragraphs[2] ? `
+        <div class="l-section l-section-narrow l-editorial-pause">
+          <p class="l-prose l-prose-large">${escape(b.paragraphs[2])}</p>
+        </div>
+      ` : ''}
+
+      <div class="l-editorial-row l-editorial-row-reverse">
+        <div class="l-editorial-text">
+          ${b.paragraphs[3] ? `<p class="l-prose">${escape(b.paragraphs[3])}</p>` : ''}
+          ${b.paragraphs[4] ? `<p class="l-prose">${escape(b.paragraphs[4])}</p>` : ''}
+        </div>
+        ${img(1) ? `
+          <div class="l-editorial-img">
+            <img src="${escape(optz(img(1).url, 'brand_main'))}" alt="${escape(img(1).caption || '')}" loading="lazy" />
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+      </div>
+
+      ${img(2) || img(3) ? `
+        <div class="l-section l-rooms-bottom-strip">
+          ${img(2) ? `<div class="l-rooms-strip-item"><img src="${escape(optz(img(2).url, 'brand_thumb'))}" alt="${escape(img(2).caption || '')}" loading="lazy" /></div>` : ''}
+          ${img(3) ? `<div class="l-rooms-strip-item"><img src="${escape(optz(img(3).url, 'brand_thumb'))}" alt="${escape(img(3).caption || '')}" loading="lazy" /></div>` : ''}
+        </div>
+      ` : ''}
+    </section>
+  `;
+}
+
+function generateFoodBlock() {
+  if (!STATE.brandBlocks.food) return '';
+  const b = BRAND_BLOCKS.food;
+  const imgs = (b.images || []);
+  const img = (idx) => imgs[idx] && imgs[idx].url ? imgs[idx] : null;
+
+  return `
+    <section class="l-brand-block l-brand-food annot" data-annot="Blocco brand · Cucina">
+      <div class="l-section">
+        <div class="l-eyebrow">${escape(b.eyebrow)}</div>
+        <h2 class="l-h2">${escape(b.headline)}</h2>
+      </div>
+
+      <div class="l-editorial-row">
+        <div class="l-editorial-text">
+          <p class="l-prose">${escape(b.paragraphs[0] || '')}</p>
+          <p class="l-prose">${escape(b.paragraphs[1] || '')}</p>
+        </div>
+        ${img(0) ? `
+          <div class="l-editorial-img">
+            <img src="${escape(optz(img(0).url, 'brand_main'))}" alt="${escape(img(0).caption || '')}" loading="lazy" />
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+      </div>
+
+      <div class="l-editorial-row l-editorial-row-reverse">
+        ${img(1) ? `
+          <div class="l-editorial-img">
+            <img src="${escape(optz(img(1).url, 'brand_main'))}" alt="${escape(img(1).caption || '')}" loading="lazy" />
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+        <div class="l-editorial-text">
+          <p class="l-prose">${escape(b.paragraphs[2] || '')}</p>
+          ${b.paragraphs[3] ? `<p class="l-prose">${escape(b.paragraphs[3])}</p>` : ''}
+        </div>
+      </div>
+
+      ${b.paragraphs[4] ? `
+        <div class="l-section l-section-narrow l-editorial-pause">
+          <p class="l-prose l-prose-large">${escape(b.paragraphs[4])}</p>
+        </div>
+      ` : ''}
+
+      <div class="l-editorial-row">
+        <div class="l-editorial-text">
+          ${b.paragraphs[5] ? `<p class="l-prose">${escape(b.paragraphs[5])}</p>` : ''}
+        </div>
+        ${img(2) || img(3) ? `
+          <div class="l-editorial-img-stack">
+            ${img(2) ? `<div class="l-editorial-thumb"><img src="${escape(optz(img(2).url, 'brand_thumb'))}" alt="${escape(img(2).caption || '')}" loading="lazy" /></div>` : ''}
+            ${img(3) ? `<div class="l-editorial-thumb"><img src="${escape(optz(img(3).url, 'brand_thumb'))}" alt="${escape(img(3).caption || '')}" loading="lazy" /></div>` : ''}
+          </div>
+        ` : '<div class="l-editorial-img-empty"></div>'}
+      </div>
+    </section>
+  `;
+}
+
+function generateSchedule() {
+  const d = STATE.data;
+  const blocks = d.schedule_blocks || [];
+  if (blocks.length === 0) {
+    return `<section class="l-schedule"><div class="l-section annot" data-annot="Programma · Brunson">${PLACEHOLDER('Programma giornata tipo. Mancante nel brief.')}</div></section>`;
+  }
+  const items = blocks.map(b => `
+    <div class="l-schedule-item">
+      <div class="l-schedule-time">${escape(b.time || '—')}</div>
+      <div class="l-schedule-content">
+        <h5>${escape(b.title || '')}</h5>
+        <p>${escape(b.desc || '')}</p>
+      </div>
+    </div>
+  `).join('');
+  return `
+    <section class="l-schedule">
+      <div class="l-section annot" data-annot="Programma giornata · Brunson">
+        <div class="l-eyebrow">Una giornata tipo</div>
+        <h2 class="l-h2">${escape(d.schedule_intro || 'Il ritmo del ritiro')}</h2>
+        ${d.schedule_image_url ? `
+          <div class="l-schedule-image">
+            <img src="${escape(optz(d.schedule_image_url, 'schedule_image_url'))}" alt="Una giornata al ritiro" loading="lazy" />
+          </div>
+        ` : ''}
+        <div class="l-schedule-list">${items}</div>
+      </div>
+    </section>
+  `;
+}
+
+function generateResult() {
+  const d = STATE.data;
+  const desires = d.avatar_desires || [];
+  if (desires.length === 0) {
+    return `<section class="l-result"><div class="l-section annot" data-annot="Result in advance · Kern">${PLACEHOLDER('Cosa porterai a casa. Mancanti i desideri nel brief.')}</div></section>`;
+  }
+  return `
+    <section class="l-result">
+      <div class="l-section annot" data-annot="Result in advance · Kern">
+        <div class="l-eyebrow">Cosa porterai a casa</div>
+        <h2 class="l-h2">Quando torni, qualcosa sarà cambiato.</h2>
+        <p class="l-prose">Non è un'illuminazione, non è una promessa magica. È un cambio di rotta che inizia nel corpo e si diffonde lentamente nei giorni successivi.</p>
+        <div class="l-result-list">
+          ${desires.map(d => `<div>${escape(d)}</div>`).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function generateTestimonials() {
+  const d = STATE.data;
+  const items = d.testimonials_list || [];
+  if (items.length === 0) {
+    return `
+      <section class="l-testimonials">
+        <div class="l-section annot" data-annot="Testimonial estesi · Wiebe">
+          <div class="l-eyebrow">Voci di chi ha partecipato</div>
+          <h2 class="l-h2">Quello che ci hanno raccontato dopo.</h2>
+          ${PLACEHOLDER('Almeno 3 testimonial con foto + nome + città + frase + struttura prima/dopo. Mancanti nel brief.')}
+        </div>
+      </section>
+    `;
+  }
+  const html = items.filter(t => t.name).map(t => {
+    const initials = t.initials || (t.name||'').split(' ').map(s=>s[0]).join('').slice(0,2).toUpperCase();
+    const avatarHtml = t.image_url
+      ? `<div class="l-testimonial-avatar l-testimonial-avatar-real"><img src="${escape(optz(t.image_url, 'testimonial'))}" alt="${escape(t.name)}" loading="lazy" /></div>`
+      : `<div class="l-testimonial-avatar">${escape(initials)}</div>`;
+    return `
+      <div class="l-testimonial">
+        ${avatarHtml}
+        <div class="l-testimonial-content">
+          <div class="l-testimonial-quote">"${escape(t.quote || '')}"</div>
+          ${(t.before || t.after) ? `
+            <div class="l-testimonial-transition">
+              <div class="l-testimonial-transition-col">
+                <div class="l-testimonial-transition-col-label">Prima</div>
+                ${escape(t.before || '—')}
+              </div>
+              <div class="l-testimonial-transition-col">
+                <div class="l-testimonial-transition-col-label">Dopo</div>
+                ${escape(t.after || '—')}
+              </div>
+            </div>
+          ` : ''}
+          <div class="l-testimonial-author">${escape(t.name || '')}${t.city ? ` · ${escape(t.city)}` : ''}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  return `
+    <section class="l-testimonials">
+      <div class="l-section annot" data-annot="Testimonial estesi · Wiebe">
+        <div class="l-eyebrow">Voci di chi ha partecipato</div>
+        <h2 class="l-h2">Quello che ci hanno raccontato dopo.</h2>
+        <div class="l-testimonials-grid">${html}</div>
+      </div>
+    </section>
+  `;
+}
+
+function generateBio() {
+  const d = STATE.data;
+  if (!d.bio_name) {
+    return `<section class="l-bio"><div class="l-section annot" data-annot="Bio · Kern">${PLACEHOLDER('Bio facilitatrice. Mancante nel brief.')}</div></section>`;
+  }
+  const initials = d.bio_photo_credit || (d.bio_name || '').split(' ').map(s => s[0]).join('').slice(0,2).toUpperCase();
+  const photoHtml = d.bio_photo_url
+    ? `<div class="l-bio-photo l-bio-photo-real"><img src="${escape(optz(d.bio_photo_url, 'bio_photo_url'))}" alt="${escape(d.bio_name)}" loading="lazy" /></div>`
+    : `<div class="l-bio-photo">${escape(initials)}</div>`;
+  const opening = d.bio_opening_result ? `<p class="l-pull">${escape(d.bio_opening_result)}</p>` : PLACEHOLDER('Apertura "Result in Advance" della bio mancante.');
+  const journey = d.bio_journey ? `<p class="l-prose">${escape(d.bio_journey).split('\n').filter(p=>p).join('</p><p class="l-prose">')}</p>` : PLACEHOLDER('Storia/journey della facilitatrice mancante.');
+  const whyVb = d.bio_why_vb ? `<p class="l-prose"><em>${escape(d.bio_why_vb)}</em></p>` : '';
+  return `
+    <section class="l-bio">
+      <div class="l-section annot" data-annot="Bio insegnante · Kern + Rosenthal">
+        <div class="l-eyebrow">Chi ti accompagnerà</div>
+        <h2 class="l-h2">${escape(d.bio_name)}</h2>
+        <div class="l-bio-grid">
+          ${photoHtml}
+          <div class="l-bio-text">
+            ${opening}
+            ${journey}
+            ${whyVb}
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function generateIncluded() {
+  const d = STATE.data;
+  const inc = d.included_list || [];
+  const notInc = d.not_included_list || [];
+  return `
+    <section class="l-included">
+      <div class="l-section annot" data-annot="Cosa è incluso">
+        <div class="l-eyebrow">Tutto quello che è incluso</div>
+        <h2 class="l-h2">Niente extra, niente sorprese.</h2>
+        <div class="l-included-grid">
+          <div class="l-included-col">
+            <h4>Incluso nel ritiro</h4>
+            <ul>${inc.map(i => `<li>${escape(i)}</li>`).join('')}</ul>
+          </div>
+          ${notInc.length > 0 ? `
+            <div class="l-included-col">
+              <h4>Non incluso</h4>
+              <ul>${notInc.map(i => `<li>${escape(i)}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function generateFaq() {
+  const d = STATE.data;
+  const items = d.faq_list || [];
+  if (items.length === 0) {
+    return `<section class="l-faq"><div class="l-section annot" data-annot="FAQ · Wiebe">${PLACEHOLDER('FAQ. Mancanti nel brief.')}</div></section>`;
+  }
+  return `
+    <section class="l-faq">
+      <div class="l-section annot" data-annot="FAQ · Wiebe">
+        <div class="l-eyebrow">Domande che riceviamo spesso</div>
+        <h2 class="l-h2">Le risposte chiare, qui.</h2>
+        <div class="l-faq-list">
+          ${items.map(f => `
+            <div class="l-faq-item">
+              <div class="l-faq-q">${escape(f.q || '')}</div>
+              <div class="l-faq-a">${escape(f.a || '').replace('[VEDI POLICY]', d.cancellation_text || PLACEHOLDER('Cancellation policy mancante'))}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function generatePricing() {
+  const d = STATE.data;
+  if (!d.pricing_main_amount) {
+    return `<section class="l-pricing"><div class="l-section annot" data-annot="Pricing · WeAreMarketers">${PLACEHOLDER('Prezzo principale mancante.')}</div></section>`;
+  }
+  const rooms = d.pricing_rooms || [];
+  return `
+    <section class="l-pricing">
+      <div class="l-section annot" data-annot="Pricing 2 livelli · WeAreMarketers">
+        <div class="l-eyebrow">Investimento</div>
+        <div class="l-pricing-headline">
+          <span class="from">da</span> €${escape(d.pricing_main_amount)}
+        </div>
+        <div style="font-family:var(--serif);font-style:italic;font-size:18px;color:var(--vb-ink-soft);">${escape(d.pricing_main_label || 'a persona, tutto compreso')}</div>
+        ${d.pricing_what_includes ? `<p class="l-pricing-tagline">${escape(d.pricing_what_includes)}</p>` : ''}
+
+        ${rooms.length > 0 ? `
+          <div class="l-pricing-rooms">
+            ${rooms.map(r => `
+              <div class="l-pricing-room${r.isDefault ? ' default' : ''}">
+                <div class="l-pricing-room-label">
+                  ${escape(r.name)}
+                  ${r.desc ? `<small>${escape(r.desc)}</small>` : ''}
+                </div>
+                <div class="l-pricing-room-price">€${escape(r.price)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <a href="#prenota" class="l-cta l-cta-dark" style="margin-top:24px;">Prenota il tuo posto →</a>
+      </div>
+    </section>
+  `;
+}
+
+function generateConscious() {
+  const d = STATE.data;
+  if (d.pricing_conscious_enabled !== 'yes') return '';
+  const tiers = d.pricing_conscious_tiers || [];
+  return `
+    <section class="l-conscious">
+      <div class="l-section annot" data-annot="Partecipazione consapevole · valoriale">
+        <div class="l-eyebrow">Partecipazione consapevole</div>
+        <h2 class="l-h2" style="font-size:28px;">Una scelta, non un'imposizione.</h2>
+        ${d.pricing_conscious_intro ? `<p class="l-prose">${escape(d.pricing_conscious_intro)}</p>` : ''}
+        ${tiers.length > 0 ? `
+          <div class="l-conscious-tiers">
+            ${tiers.map(t => `
+              <div class="l-conscious-tier">
+                <div class="l-conscious-tier-name">${escape(t.name)}</div>
+                <div class="l-conscious-tier-price">€${escape(t.price)}</div>
+                <div class="l-conscious-tier-desc">${escape(t.desc)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        <p class="l-prose" style="margin-top:24px;font-size:13px;color:var(--vb-ink-soft);font-style:italic;">Tutti i proventi del centro sono destinati alla Blessed Valley Foundation, che sostiene il progetto e chi ne ha bisogno.</p>
+      </div>
+    </section>
+  `;
+}
+
+function generatePs() {
+  const d = STATE.data;
+  if (!d.ps_text) {
+    return `<section class="l-ps annot" data-annot="P.S. · Kern"><div class="l-ps-inner">${PLACEHOLDER('P.S. (secondo hook). Mancante nel brief.')}</div></section>`;
+  }
+  return `
+    <section class="l-ps annot" data-annot="P.S. · Kern">
+      <div class="l-ps-inner">
+        <div class="l-ps-label">P.S.</div>
+        <div class="l-ps-text">${escape(d.ps_text)}</div>
+      </div>
+    </section>
+  `;
+}
+
+/* ============================================================
+   RENDER LANDING
+   ============================================================ */
+function renderLanding() {
+  const v = $('#view-landing');
+  v.innerHTML = `
+    <div class="landing-toolbar">
+      <span class="landing-toolbar-label">Anteprima landing</span>
+      <span style="color:var(--studio-text-soft);font-size:11px;">${escape(STATE.data.retreat_name || '—')} · ${escape(STATE.data.dates || '—')}</span>
+      <span class="landing-toolbar-spacer"></span>
+      <button class="landing-toolbar-btn" id="btn-toggle-annot">${STATE.annotations ? 'Nascondi' : 'Mostra'} annotazioni framework</button>
+      <button class="landing-toolbar-btn" onclick="document.getElementById('view-landing').scrollTop=0;">↑ Inizio</button>
+      <button class="landing-toolbar-btn primary" id="btn-export-2">Esporta HTML</button>
+    </div>
+    <div class="${STATE.annotations ? 'annotations-on' : ''}" id="landing-content">
+      ${generateLandingHTML()}
+    </div>
+  `;
+
+  $('#btn-toggle-annot').addEventListener('click', () => {
+    STATE.annotations = !STATE.annotations;
+    renderLanding();
+  });
+  $('#btn-export-2').addEventListener('click', exportHTML);
+}
+
+/* ============================================================
+   VIEW SWITCH
+   ============================================================ */
+function setView(name) {
+  STATE.view = name;
+  $$('.topbar-tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+  $('#view-brief').classList.toggle('hidden', name !== 'brief');
+  $('#view-landing').classList.toggle('hidden', name !== 'landing');
+  if (name === 'landing') renderLanding();
+}
+
+function setMode(name) {
+  STATE.mode = name;
+  $$('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === name));
+  if (STATE.view === 'landing') renderLanding();
+  toast(name === 'api' ? 'Modalità API live attiva (richiede chiave API)' : 'Modalità Template fill attiva');
+}
+
+/* ============================================================
+   EXPORT HTML
+   ============================================================ */
+function exportHTML() {
+  const css = document.querySelector('style').textContent;
+  const landing = generateLandingHTML();
+  const fullHtml = `<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escape(STATE.data.retreat_name || 'Ritiro')} — Valle Benedetta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+${extractLandingCSS()}
+</style>
+</head>
+<body>
+${landing}
+</body>
+</html>`;
+
+  $('#export-html').textContent = fullHtml;
+  $('#modal-export').classList.add('open');
+
+  // Listener per copia / download
+  $('#btn-copy-html').onclick = () => {
+    navigator.clipboard.writeText(fullHtml).then(() => toast('HTML copiato negli appunti'));
+  };
+  $('#btn-download-html').onclick = () => {
+    const blob = new Blob([fullHtml], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `landing-${(STATE.data.retreat_name || 'ritiro').toLowerCase().replace(/\s+/g,'-')}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Download avviato');
+  };
+}
+
+function extractLandingCSS() {
+  // Estraggo solo il CSS che inizia con --vb e .l-
+  const all = document.querySelector('style').textContent;
+  const lines = all.split('\n');
+  const result = [];
+  let inLanding = false;
+  let braceCount = 0;
+  let buffer = '';
+
+  // Strategia semplice: prendo tutto blocco :root (variabili) + tutti i blocchi .l-*
+  // ma lascio fuori .studio, .sidebar, ecc.
+  // Per il prototipo includo TUTTO il CSS esistente, è auto-contenuto.
+  return all;
+}
+
+/* ============================================================
+   PERSISTENZA — localStorage + Export/Import JSON
+   ============================================================ */
+const STORAGE_KEY = 'vb_landing_generator_v1';
+const STORAGE_TIMESTAMP_KEY = 'vb_landing_generator_v1_timestamp';
+
+// Stato del salvataggio per UI feedback
+let _saveTimeout = null;
+let _isDirty = false;
+let _lastSavedAt = null;
+
+function getStorageSnapshot() {
+  return {
+    version: 1,
+    savedAt: new Date().toISOString(),
+    data: STATE.data,
+    brandBlocks: STATE.brandBlocks,
+    brandImages: {
+      location: BRAND_BLOCKS.location.images.map(i => ({ url: i.url, caption: i.caption, placeholder: i.placeholder })),
+      rooms: BRAND_BLOCKS.rooms.images.map(i => ({ url: i.url, caption: i.caption, placeholder: i.placeholder })),
+      food: BRAND_BLOCKS.food.images.map(i => ({ url: i.url, caption: i.caption, placeholder: i.placeholder }))
+    }
+  };
+}
+
+function applyStorageSnapshot(snap) {
+  if (!snap || typeof snap !== 'object') return false;
+  if (snap.data) STATE.data = { ...STATE.data, ...snap.data };
+  if (snap.brandBlocks) STATE.brandBlocks = { ...STATE.brandBlocks, ...snap.brandBlocks };
+  if (snap.brandImages) {
+    ['location', 'rooms', 'food'].forEach(k => {
+      if (snap.brandImages[k] && Array.isArray(snap.brandImages[k])) {
+        snap.brandImages[k].forEach((img, idx) => {
+          if (BRAND_BLOCKS[k] && BRAND_BLOCKS[k].images[idx]) {
+            BRAND_BLOCKS[k].images[idx].url = img.url || '';
+            BRAND_BLOCKS[k].images[idx].caption = img.caption || BRAND_BLOCKS[k].images[idx].caption || '';
+          }
+        });
+      }
+    });
+  }
+  return true;
+}
+
+function isStorageAvailable() {
+  try {
+    const testKey = '_vb_test_' + Date.now();
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function saveToStorage() {
+  if (!isStorageAvailable()) {
+    setSaveStatus('blocked');
+    return false;
+  }
+  try {
+    const snap = getStorageSnapshot();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+    localStorage.setItem(STORAGE_TIMESTAMP_KEY, snap.savedAt);
+    _lastSavedAt = snap.savedAt;
+    _isDirty = false;
+    setSaveStatus('saved');
+    return true;
+  } catch (e) {
+    console.error('Errore salvataggio:', e);
+    setSaveStatus('error');
+    return false;
+  }
+}
+
+function loadFromStorage() {
+  if (!isStorageAvailable()) return false;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const snap = JSON.parse(raw);
+    applyStorageSnapshot(snap);
+    _lastSavedAt = snap.savedAt;
+    return true;
+  } catch (e) {
+    console.error('Errore caricamento:', e);
+    return false;
+  }
+}
+
+function clearStorage() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_TIMESTAMP_KEY);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Auto-save con debounce: chiamato dopo ogni modifica, salva dopo 800ms di inattività
+function markDirtyAndAutosave() {
+  _isDirty = true;
+  setSaveStatus('saving');
+  if (_saveTimeout) clearTimeout(_saveTimeout);
+  _saveTimeout = setTimeout(() => {
+    saveToStorage();
+  }, 800);
+}
+
+function setSaveStatus(status) {
+  const indicator = document.getElementById('save-indicator');
+  if (!indicator) return;
+
+  const states = {
+    saved: { text: '✓ Salvato', color: 'var(--state-filled)' },
+    saving: { text: '… Salvataggio…', color: 'var(--studio-text-soft)' },
+    dirty: { text: '● Modifiche non salvate', color: 'var(--state-warning)' },
+    blocked: { text: '⚠ Salvataggio bloccato dal browser', color: 'var(--state-empty)' },
+    error: { text: '⚠ Errore di salvataggio', color: 'var(--state-empty)' }
+  };
+  const s = states[status] || states.saved;
+  indicator.textContent = s.text;
+  indicator.style.color = s.color;
+}
+
+function exportBriefAsJSON() {
+  const snap = getStorageSnapshot();
+  const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const retreatName = (STATE.data.retreat_name || 'brief')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  a.href = url;
+  a.download = `brief-${retreatName}-${ts}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Brief esportato come file JSON');
+}
+
+function importBriefFromJSON() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const snap = JSON.parse(ev.target.result);
+        if (!snap || !snap.version) {
+          toast('File non valido — manca versione');
+          return;
+        }
+        if (!confirm('Vuoi importare questo brief? Le modifiche correnti saranno sovrascritte (se non le hai esportate, sono perse).')) {
+          return;
+        }
+        applyStorageSnapshot(snap);
+        saveToStorage();
+        renderAll();
+        if (STATE.view === 'landing') renderLanding();
+        toast('Brief importato. Date un\'occhiata alla landing.');
+      } catch (err) {
+        toast('Errore: il file non è un JSON valido');
+        console.error(err);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function resetToSeedData() {
+  if (!confirm('Riportare tutti i dati al brief di esempio "Mi fido e mi affido"? Le tue modifiche correnti andranno perse (a meno che tu non abbia esportato un JSON).')) {
+    return;
+  }
+  // Re-applica i seed
+  STATE.data = { ...SEED_DATA };
+  STATE.brandBlocks = { location: true, rooms: true, food: true };
+  // Ripristina le immagini brand originali
+  Object.keys(BRAND_BLOCKS).forEach(k => {
+    BRAND_BLOCKS[k].images = ORIGINAL_BRAND_IMAGES[k].map(i => ({ ...i }));
+  });
+  saveToStorage();
+  renderAll();
+  if (STATE.view === 'landing') renderLanding();
+  toast('Brief ripristinato al modello iniziale');
+}
+
+// Snapshot delle immagini brand originali, da usare nel reset
+const ORIGINAL_BRAND_IMAGES = {
+  location: BRAND_BLOCKS.location.images.map(i => ({ ...i })),
+  rooms: BRAND_BLOCKS.rooms.images.map(i => ({ ...i })),
+  food: BRAND_BLOCKS.food.images.map(i => ({ ...i }))
+};
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function renderAll() {
+  renderSidebar();
+  renderBrief();
+}
+
+function init() {
+  // 1. Prova a caricare i dati salvati da localStorage
+  const loaded = loadFromStorage();
+  if (loaded) {
+    setSaveStatus('saved');
+    // Mostro chiaramente che ho caricato dati salvati
+    setTimeout(() => {
+      const ts = _lastSavedAt ? new Date(_lastSavedAt) : null;
+      const tsStr = ts ? ts.toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'precedentemente';
+      toast(`Brief caricato dall'ultimo salvataggio (${tsStr})`);
+    }, 400);
+  } else if (!isStorageAvailable()) {
+    // Browser blocca localStorage (es. file:// con politiche restrittive in alcuni browser)
+    setSaveStatus('blocked');
+    setTimeout(() => {
+      toast('⚠ Salvataggio automatico non disponibile. Usa "File → Esporta brief (JSON)" per fare backup manuali.');
+    }, 600);
+  } else {
+    // Storage disponibile ma vuoto: prima volta che apri il file
+    setSaveStatus('saved');
+    setTimeout(() => {
+      toast('Pronto. Ricorda di esportare il brief come JSON ogni tanto, per sicurezza.');
+    }, 600);
+  }
+
+  // 2. Topbar listeners
+  $$('.topbar-tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
+  $$('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  $('#btn-generate').addEventListener('click', () => setView('landing'));
+
+  // 3. File menu
+  const fileMenu = document.querySelector('.file-menu');
+  $('#btn-file-menu').addEventListener('click', (e) => {
+    e.stopPropagation();
+    fileMenu.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!fileMenu.contains(e.target)) fileMenu.classList.remove('open');
+  });
+
+  $('#menu-export-json').addEventListener('click', () => {
+    fileMenu.classList.remove('open');
+    exportBriefAsJSON();
+  });
+  $('#menu-import-json').addEventListener('click', () => {
+    fileMenu.classList.remove('open');
+    importBriefFromJSON();
+  });
+  $('#menu-export-html').addEventListener('click', () => {
+    fileMenu.classList.remove('open');
+    exportHTML();
+  });
+  $('#menu-reset').addEventListener('click', () => {
+    fileMenu.classList.remove('open');
+    resetToSeedData();
+  });
+
+  // 4. Salvataggio prima di chiudere la pagina
+  window.addEventListener('beforeunload', (e) => {
+    if (_isDirty) {
+      // Tento un salvataggio sincrono finale
+      saveToStorage();
+      // Avviso il browser che ci sono modifiche non salvate
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  renderAll();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
