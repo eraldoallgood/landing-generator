@@ -50,6 +50,15 @@ Cloudflare DNS (VB-40) → sottodominio vallebenedetta.org
 
 Vedi Linear: [VB-51](https://linear.app/valle-benedetta/issue/VB-51) per l'analisi completa e le issue di follow-up.
 
+## Demo
+
+| Versione | Guarda |
+|----------|--------|
+| How-to (italiano) | [![Come si usa il Landing Generator](https://ik.imagekit.io/ffmediaengine/videos/valle-benedetta/landing-generator-how-to-thumbnail_R8RiHSINnN.png)](https://res.cloudinary.com/dizz86gfz/video/upload/v1779198730/videos/valle-benedetta/landing-generator-how-to-2026-05-19.mp4) |
+| Creative edit | [![Ogni pagina inizia con una scelta](https://ik.imagekit.io/ffmediaengine/videos/valle-benedetta/landing-generator-rubin-thumbnail_CLi7XLuw6.png)](https://ik.imagekit.io/ffmediaengine/videos/valle-benedetta/landing-generator-rubin-2026-05-19_zOWYJqdhC.mp4) |
+
+Prodotti da Flowing Future via Remotion · [VB-63](https://linear.app/valle-benedetta/issue/VB-63)
+
 ## Status
 
 - **Tool**: ✅ Funzionale — apri `index.html` localmente
