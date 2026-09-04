@@ -1373,43 +1373,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .l-conscious {
+  .l-cancellation {
     background: var(--vb-cream);
     border-top: 1px solid var(--vb-cream-dark);
+    scroll-margin-top: 24px;
   }
-  .l-conscious .l-section { padding-top: 64px; padding-bottom: 64px; }
-  .l-conscious-tiers {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 24px;
-  }
-  @media (max-width: 600px) { .l-conscious-tiers { grid-template-columns: 1fr; } }
-  .l-conscious-tier {
-    padding: 18px;
-    border: 1px solid var(--vb-cream-dark);
-    border-radius: 4px;
-    text-align: center;
-  }
-  .l-conscious-tier-name {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--vb-red);
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-  .l-conscious-tier-price {
-    font-family: var(--serif);
-    font-size: 24px;
-    color: var(--vb-ink);
-    margin-bottom: 4px;
-  }
-  .l-conscious-tier-desc {
-    font-size: 12px;
-    color: var(--vb-ink-soft);
-    line-height: 1.4;
-  }
+  .l-cancellation .l-section { padding-top: 64px; padding-bottom: 64px; }
 
   /* Final CTA */
   .l-final-cta {
@@ -2245,7 +2214,7 @@ const BRAND_BLOCKS = {
   },
   food: {
     id: 'food',
-    label: 'La cucina — Chef Simone Cipriani',
+    label: 'La cucina — Chef Vicky Salazar',
     eyebrow: 'Cosa mangerai',
     headline: 'Nutrimento che sostiene la chiarezza.',
     paragraphs: [
@@ -2253,7 +2222,7 @@ const BRAND_BLOCKS = {
       'Ogni pasto è un piccolo viaggio nella nostra sala da pranzo progettata con cura. Le grandi vetrate si aprono sul verde rigoglioso, come se stessi mangiando tra gli alberi. I pavimenti in legno e il deck creano un\'atmosfera calda e intima, perfetta per rilassarsi e condividere.',
       'Assaporerai piatti preparati con ingredienti freschissimi, con verdure biologiche raccolte direttamente dal nostro orto. Il menu unisce armoniosamente tradizione locale e ispirazioni internazionali, per nutrire corpo e mente.',
       'La colazione è leggera e vitale, frutta fresca e proposte sane che danno energia senza appesantire. Il pranzo è radicante ed equilibrato. La cena porta calore e senso di compimento, invitando il corpo al riposo serale.',
-      'Il nostro chef stellato Simone Cipriani e lo staff attento rendono ogni pasto un\'esperienza memorabile. Esigenze alimentari specifiche, incluse opzioni senza glutine o latticini, sono accolte con cura. Non devi preoccuparti di nulla. Sei sostenuto.',
+      'La nostra chef stellata Vicky Salazar e lo staff attento rendono ogni pasto un\'esperienza memorabile. Esigenze alimentari specifiche, incluse opzioni senza glutine o latticini, sono accolte con cura. Non devi preoccuparti di nulla. Sei sostenuto.',
       'E quando il corpo si sente nutrito in questo modo, qualcosa di sottile accade: la mente diventa più chiara, il cuore più aperto, il lavoro interiore si approfondisce senza forzature. Qui, anche il mangiare diventa parte del ritorno a te stesso.'
     ],
     images: [
@@ -2410,13 +2379,7 @@ const BRIEF_SCHEMA = [
           { id: 'pricing_main_amount', label: 'Prezzo principale in evidenza (€)', type: 'number', required: true, help: 'UN numero. Il prezzo della fascia più comune, già calcolato.', placeholder: '410' },
           { id: 'pricing_main_label', label: 'Etichetta sotto il prezzo', type: 'text', required: true, placeholder: 'es. a persona, tutto compreso (camera quadrupla)', defaultValue: 'a persona, tutto compreso' },
           { id: 'pricing_what_includes', label: 'Cosa significa "tutto compreso"', type: 'textarea', placeholder: 'es. 2 notti pensione completa + tutte le pratiche + materiali' },
-          { id: 'pricing_rooms', label: 'Tipologie camera (secondo step)', type: 'rooms', required: true },
-          { id: 'pricing_conscious_enabled', label: 'Includere sezione "partecipazione consapevole"?', type: 'radio', options: [
-            { value: 'yes', label: 'Sì, in fondo dopo il pricing' },
-            { value: 'no', label: 'No, non per questo ritiro' }
-          ]},
-          { id: 'pricing_conscious_intro', label: 'Frase introduttiva partecipazione consapevole', type: 'textarea', help: 'Tono valoriale, non commerciale.' },
-          { id: 'pricing_conscious_tiers', label: 'Tre fasce (sostenuto/sostenibile/sostenitore)', type: 'conscious_tiers' }
+          { id: 'pricing_rooms', label: 'Tipologie camera (secondo step)', type: 'rooms', required: true }
         ]
       },
       {
@@ -2575,14 +2538,6 @@ const SEED_DATA = {
     { name: 'Camera doppia', desc: '2 notti pensione completa, condivisa con un\'altra partecipante', price: 460, isDefault: false },
     { name: 'Camera singola', desc: '2 notti pensione completa, in privato', price: 590, isDefault: false }
   ],
-  pricing_conscious_enabled: 'yes',
-  pricing_conscious_intro: 'A Valle Benedetta abbiamo scelto un modello di partecipazione consapevole. Il prezzo del programma è una scelta, non un\'imposizione. Ti invitiamo a scegliere la fascia più adeguata alle tue risorse del momento.',
-  pricing_conscious_tiers: [
-    { name: 'Sostenuto', price: 180, desc: 'Per chi ha bisogno di un sostegno economico in questo momento.' },
-    { name: 'Sostenibile', price: 230, desc: 'Copre i costi reali del ritiro. La fascia preselezionata.' },
-    { name: 'Sostenitore', price: 280, desc: 'Per chi può contribuire anche per altre persone.' }
-  ],
-
   // Included
   included_list: [
     'Tutte le pratiche e i rituali del programma',
@@ -2929,10 +2884,6 @@ function renderField(field, section) {
       wrap.appendChild(renderRoomsField(field));
       break;
 
-    case 'conscious_tiers':
-      wrap.appendChild(renderConsciousTiersField(field));
-      break;
-
     case 'faq':
       wrap.appendChild(renderFaqField(field));
       break;
@@ -3237,49 +3188,6 @@ function renderRoomsField(field) {
   return wrap;
 }
 
-function renderConsciousTiersField(field) {
-  const wrap = el('div', { class: 'brief-list-input' });
-  const items = STATE.data[field.id] || [];
-
-  items.forEach((t, idx) => {
-    const row = el('div', { style: 'display:grid;grid-template-columns:1fr 80px 2fr 60px;gap:8px;padding:8px;background:var(--studio-bg);border-radius:4px;' });
-    row.appendChild(el('input', {
-      class: 'brief-input', type: 'text', value: t.name || '', placeholder: 'Nome fascia',
-      oninput: (e) => { items[idx].name = e.target.value; setData(field.id, items); }
-    }));
-    row.appendChild(el('input', {
-      class: 'brief-input', type: 'number', value: t.price || '', placeholder: '€',
-      oninput: (e) => { items[idx].price = Number(e.target.value); setData(field.id, items); }
-    }));
-    row.appendChild(el('input', {
-      class: 'brief-input', type: 'text', value: t.desc || '', placeholder: 'Descrizione',
-      oninput: (e) => { items[idx].desc = e.target.value; setData(field.id, items); }
-    }));
-    row.appendChild(el('button', {
-      class: 'brief-list-remove',
-      onclick: () => {
-        items.splice(idx, 1);
-        setData(field.id, items);
-        renderBrief(); renderSidebar();
-      }
-    }, ['×']));
-    wrap.appendChild(row);
-  });
-
-  if (items.length < 4) {
-    wrap.appendChild(el('button', {
-      class: 'brief-list-add',
-      onclick: () => {
-        const arr = [...(STATE.data[field.id] || [])];
-        arr.push({ name: '', price: 0, desc: '' });
-        setData(field.id, arr);
-        renderBrief(); renderSidebar();
-      }
-    }, ['+ Aggiungi fascia']));
-  }
-
-  return wrap;
-}
 
 function renderFaqField(field) {
   const wrap = el('div', { class: 'brief-list-input' });
@@ -3849,8 +3757,8 @@ function generateLandingHTML() {
   // === PRICING ===
   const pricing = generatePricing();
 
-  // === PARTECIPAZIONE CONSAPEVOLE ===
-  const conscious = generateConscious();
+  // === CANCELLATION POLICY ===
+  const cancellationPolicy = generateCancellationPolicy();
 
   // === FINAL CTA ===
   const finalCtaBg = d.final_cta_image_url ?
@@ -3877,17 +3785,14 @@ function generateLandingHTML() {
   // === FOOTER ===
   const footer = `
     <footer class="l-footer">
-      <div>Valle Benedetta · Blessed Valley Foundation · ${escape(d.location || 'Toscana')}</div>
+      <div>Valle Benedetta Società Agricola Semplice - Valle Benedetta (LI) P.IVA 02023190495</div>
       <div style="margin-top:10px;">
-        <a href="#">Privacy</a> · <a href="#">Termini & Condizioni</a> · <a href="#">Cancellation Policy</a>
-      </div>
-      <div style="margin-top:14px;font-size:10px;color:rgba(245,235,220,0.4);">
-        © Blessed Valley Foundation. Tutti i diritti riservati.
+        <a href="https://www.iubenda.com/privacy-policy/60129084" target="_blank" rel="noopener">Privacy</a> · <a href="https://www.iubenda.com/privacy-policy/60129084/cookie-policy" target="_blank" rel="noopener">Cookie Policy</a> · <a href="#cancellation-policy">Cancellation Policy</a>
       </div>
     </footer>
   `;
 
-  return hero + prehook + qualifying + imagine + socialFirst + pain + location + activities + ctaMid + schedule + food + result + testimonials + bio + included + rooms + faq + pricing + conscious + finalCta + ps + footer;
+  return hero + prehook + qualifying + imagine + socialFirst + pain + location + activities + ctaMid + schedule + food + result + testimonials + bio + included + rooms + faq + pricing + cancellationPolicy + finalCta + ps + footer;
 }
 
 /* ====== Generatori per sezione ====== */
@@ -4410,28 +4315,14 @@ function generatePricing() {
   `;
 }
 
-function generateConscious() {
-  const d = STATE.data;
-  if (d.pricing_conscious_enabled !== 'yes') return '';
-  const tiers = d.pricing_conscious_tiers || [];
+function generateCancellationPolicy() {
   return `
-    <section class="l-conscious">
-      <div class="l-section annot" data-annot="Partecipazione consapevole · valoriale">
-        <div class="l-eyebrow">Partecipazione consapevole</div>
-        <h2 class="l-h2" style="font-size:28px;">Una scelta, non un'imposizione.</h2>
-        ${d.pricing_conscious_intro ? `<p class="l-prose">${escape(d.pricing_conscious_intro)}</p>` : ''}
-        ${tiers.length > 0 ? `
-          <div class="l-conscious-tiers">
-            ${tiers.map(t => `
-              <div class="l-conscious-tier">
-                <div class="l-conscious-tier-name">${escape(t.name)}</div>
-                <div class="l-conscious-tier-price">€${escape(t.price)}</div>
-                <div class="l-conscious-tier-desc">${escape(t.desc)}</div>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-        <p class="l-prose" style="margin-top:24px;font-size:13px;color:var(--vb-ink-soft);font-style:italic;">Tutti i proventi del centro sono destinati alla Blessed Valley Foundation, che sostiene il progetto e chi ne ha bisogno.</p>
+    <section class="l-cancellation" id="cancellation-policy">
+      <div class="l-section annot" data-annot="Cancellation policy">
+        <div class="l-eyebrow">Cancellation policy</div>
+        <h2 class="l-h2" style="font-size:28px;">Cancellation Policy</h2>
+        <p class="l-prose">La partecipazione al ritiro richiede un impegno di presenza e organizzazione condivisa. In caso di cancellazione, le quote versate non sono rimborsabili, poiché servono a sostenere i costi organizzativi già avviati (struttura, cucina, staff e facilitazione).</p>
+        <p class="l-prose">Se non puoi più partecipare, puoi cedere il tuo posto a un'altra persona, previo accordo con l'organizzazione del ritiro e comunicazione tempestiva.</p>
       </div>
     </section>
   `;
